@@ -20,5 +20,5 @@ El objetivo es aplicar los cenceptos de desarrollo de software orientado a objet
 | **Integrante** | Aldair Aguilar Quenta |
 | **Integrante** | Josemiguel Pineda Sucasaca |
 
-## (grupo de laboratorio F)
+## (grupo los Unsamigos)
 <img width="1200" height="675" alt="2022120911140292971" src="https://github.com/user-attachments/assets/f6c8c13e-91f6-4418-bfaf-f438eb1f4322" />
