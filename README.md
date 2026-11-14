@@ -25,8 +25,12 @@ El objetivo es aplicar los cenceptos de desarrollo de software orientado a objet
 # Estructura del proyecto
 ```bash
 ├── Clases
-│   └── ClassCategoria
-│   └── ClassCurso
-│   └── ClassGestorTarea
+│   └── Categoria.java
+│   └── Curso.java
+│   └── Fecha.java
+│   └── Fecha_Final.java
+│   └── Fecha_Inicio.java
+│   └── GestorTarea.java
+│   └── Recordatorio.java
 └── README.md
 ```
