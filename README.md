@@ -5,7 +5,7 @@
 - Marco Wilfredo Aedo Lopez
 
 ***
-# Proyecto : Nexustock
+# Proyecto : OrganizaPE
 
 # Descripción de la aplicación web
 - OrganizaPE es una aplicacion de gestion de tareas que permite a los usuarios organizar sus actividades de manera eficientes. 
@@ -21,4 +21,12 @@ El objetivo es aplicar los cenceptos de desarrollo de software orientado a objet
 | **Integrante** | Josemiguel Pineda Sucasaca |
 
 ## (grupo los Unsamigos)
-<img width="1200" height="675" alt="2022120911140292971" src="https://github.com/user-attachments/assets/f6c8c13e-91f6-4418-bfaf-f438eb1f4322" />
+
+# Estructura del proyecto
+```bash
+├── Clases
+│   └── ClassCategoria
+│   └── ClassCurso
+│   └── ClassGestorTarea
+└── README.md
+```
