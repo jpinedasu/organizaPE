@@ -7,6 +7,8 @@
 ***
 # Proyecto : OrganizaPE
 
+# Instrucciones para ejecutar el proyecto
+Actualmente solo se cuenta con una base de la interfaz basica, en la cual ningun boton que esta presente es funcional, pero si se desea probar, todo se corre dentro de ese mismo archivo llamado InterfazConcepto.java
 # Descripción de la aplicación web
 - OrganizaPE es una aplicacion de gestion de tareas que permite a los usuarios organizar sus actividades de manera eficientes. 
 El sistema cuenta con funcionalidades para crear, editar, eliminar y marcar tareas como completadas, asi como asignarles prioridades y fechas de vencimiento. 
