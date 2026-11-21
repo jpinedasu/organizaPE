@@ -68,7 +68,7 @@ public class sesion_usuario extends JFrame {
 	        		
 	        		
 	        		if (encontrado) {
-	        		usuario.getListaUsuarios().add(new Usuario(nameUsu.getText(),contraseña.getText()));
+	        		Usuario.getListaUsuarios().add(new Usuario(nameUsu.getText(),contraseña.getText()));
 	        		
 		        		try {
 			        		
