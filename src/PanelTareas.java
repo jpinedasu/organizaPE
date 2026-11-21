@@ -10,13 +10,10 @@ public class PanelTareas extends JPanel {
     JButton enviar = new JButton ("Enviar");
     
     public PanelTareas() {
-        // Usamos un BorderLayout principal para separar la cabecera del cuerpo
-        setLayout(new BorderLayout(10, 10)); 
-        setBorder(BorderFactory.createEmptyBorder(15, 15, 15, 15)); // Margen alrededor de todo el panel
 
-        // ==========================================
-        // 1. BARRA SUPERIOR (Header)
-        // ==========================================
+        setLayout(new BorderLayout(10, 10)); 
+        setBorder(BorderFactory.createEmptyBorder(15, 15, 15, 15)); 
+
         JPanel panelSuperior = new JPanel(new BorderLayout());
         panelSuperior.setBorder(BorderFactory.createMatteBorder(0, 0, 2, 0, Color.GRAY));
 
@@ -32,7 +29,8 @@ public class PanelTareas extends JPanel {
         JPanel panelUsuario = new JPanel(new FlowLayout(FlowLayout.RIGHT));
         JTextField txtUsuario = new JTextField(10);
         txtUsuario.setBorder(BorderFactory.createTitledBorder("Usuario"));
-        JButton btnOpciones = new JButton("..."); // El botón de "Opciones de modif."
+        //PENDIENTE: Agregar más opciones
+        JButton btnOpciones = new JButton("..."); // boton de mas opciones
         
         panelUsuario.add(txtUsuario);
         panelUsuario.add(btnOpciones);
@@ -41,14 +39,10 @@ public class PanelTareas extends JPanel {
         panelSuperior.add(lblLogo, BorderLayout.CENTER);
         panelSuperior.add(panelUsuario, BorderLayout.EAST);
 
-        // ==========================================
-        // 2. CUERPO PRINCIPAL (Dos columnas)
-        // ==========================================
-        // Usamos un GridLayout de 1 fila y 2 columnas
         JPanel panelCuerpo = new JPanel(new GridLayout(1, 2, 20, 0)); 
         panelCuerpo.setBorder(BorderFactory.createEmptyBorder(10, 0, 0, 0));
 
-        // --- COLUMNA IZQUIERDA ---
+        //  COLUMNA IZQUIERDA 
         JPanel columnaIzquierda = new JPanel(new BorderLayout(0, 10));
         
         JTextField txtCurso = new JTextField();
@@ -61,8 +55,8 @@ public class PanelTareas extends JPanel {
         columnaIzquierda.add(txtCurso, BorderLayout.NORTH);
         columnaIzquierda.add(scrollDescripcion, BorderLayout.CENTER);
 
-        // --- COLUMNA DERECHA ---
-        // Usamos un BoxLayout vertical para apilar los campos
+        // COLUMNA DERECHA
+
         JPanel columnaDerecha = new JPanel();
         columnaDerecha.setLayout(new BoxLayout(columnaDerecha, BoxLayout.Y_AXIS));
 
@@ -81,14 +75,10 @@ public class PanelTareas extends JPanel {
         columnaDerecha.add(crearLabelBorde("Tiempo Rest."));
         columnaDerecha.add(enviar);
         
-        // Añadir columnas al cuerpo
         panelCuerpo.add(columnaIzquierda);
         panelCuerpo.add(columnaDerecha);
         
         
-        // ==========================================
-        // ENSAMBLAR TODO EN EL PANEL PRINCIPAL
-        // ==========================================
         add(panelSuperior, BorderLayout.NORTH);
         add(panelCuerpo, BorderLayout.CENTER);
         
@@ -97,13 +87,11 @@ public class PanelTareas extends JPanel {
         setVisible(true);
     }
 
-    // Método auxiliar para crear rápidamente los campos de la derecha y no repetir código
     private JPanel crearCampoPequeno(String titulo) {
         JPanel panel = new JPanel(new BorderLayout());
         JTextField textField = new JTextField();
         panel.setBorder(BorderFactory.createTitledBorder(titulo));
         panel.add(textField, BorderLayout.CENTER);
-        // Limitar la altura para que no se estiren feo con el BoxLayout
         panel.setMaximumSize(new Dimension(Integer.MAX_VALUE, 45)); 
         return panel;
     }
@@ -113,7 +101,6 @@ public class PanelTareas extends JPanel {
     	JLabel msg = new JLabel();
     	panel.setBorder(BorderFactory.createTitledBorder(titulo));
     	panel.add(msg, BorderLayout.CENTER);
-    	// Limitar la altura para que no se estiren feo con el BoxLayout
     	panel.setMaximumSize(new Dimension(Integer.MAX_VALUE, 45)); 
     	return panel;
     }
@@ -147,24 +134,21 @@ public class PanelTareas extends JPanel {
     	panel.setBorder(BorderFactory.createTitledBorder(titulo));
     	panel.add(opciones, BorderLayout.CENTER);
     	
-    	// Limitar la altura para que no se estiren feo con el BoxLayout
     	panel.setMaximumSize(new Dimension(Integer.MAX_VALUE, 45)); 
     	return panel;
     
     }
-
-    // Método main para probar cómo se ve
+    //main de prueba (me estrese)
     public static void main (String [] args) {    
         JFrame ventana = new JFrame("Detalle de Tarea");
         ventana.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         
-        // Le damos un tamaño más grande y rectangular como en tu dibujo
         ventana.setSize(800, 450); 
         
         PanelTareas miPanel = new PanelTareas();
         ventana.add(miPanel);
         
-        ventana.setLocationRelativeTo(null); // Centrar en pantalla
+        ventana.setLocationRelativeTo(null); 
         ventana.setVisible(true);
     }
     
