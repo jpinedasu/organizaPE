@@ -1,20 +1,26 @@
+import java.io.Serializable;
 import java.util.ArrayList;
 
-public class Usuario implements Serializable{
+public class Usuario implements Serializable {
     private int id;
     private String nombre;
     private String contrasena;
 
-    //Lista de todos los usuarios registrados 
+    //Lista de todos los usuarios registrados (para evitar duplicados)
     private static ArrayList<Usuario> usuarios = new ArrayList<>();
     private static int contador = 1;
 
-    //El id se asignara automaticamente
+    //Constructor: el id se asigna automaticamente
     public Usuario(String nombre, String contrasena) {
         this.id = contador;
         contador++;
         this.nombre = nombre;
         this.contrasena = contrasena;
+    }
+
+    //Devuelve la lista de usuarios registrados (la usa la ventana de registro)
+    public static ArrayList<Usuario> getListaUsuarios() {
+        return usuarios;
     }
 
     //Getters
@@ -27,11 +33,7 @@ public class Usuario implements Serializable{
     public String getContrasena() {
         return contrasena;
     }
-     public static ArrayList <usuario> 	getListaUsuarios(){
-    		return usuarios; 
-    }
 
-    
     //Setters
     public void setNombre(String nombre) {
         this.nombre = nombre;
@@ -40,8 +42,7 @@ public class Usuario implements Serializable{
         this.contrasena = contrasena;
     }
 
-    
-    //Se define que tendra el password, como minimo 6 caracteres, con 1 letra y 1 digito
+    //Metodo booleano: la contrasena debe tener minimo 6 caracteres, con al menos 1 letra y 1 numero
     public boolean validarContra() {
         if (contrasena == null || contrasena.length() < 6) {
             return false;
@@ -60,7 +61,7 @@ public class Usuario implements Serializable{
         return hayLetra && hayDigito;
     }
 
-    //Se tiene que ver si existe un usuario con ese nombre
+    //Metodo booleano: revisa si ya existe un usuario con ese nombre
     public static boolean existeNombre(String nombre) {
         for (Usuario u : usuarios) {
             if (u.getNombre().equalsIgnoreCase(nombre)) {
@@ -70,7 +71,7 @@ public class Usuario implements Serializable{
         return false;
     }
 
-    //Registro del usuario cuando cumple todo
+    //Registra al usuario solo si la contrasena es valida y el nombre no esta repetido
     public static boolean registrar(Usuario usuario) {
         if (!usuario.validarContra()) {
             return false;
