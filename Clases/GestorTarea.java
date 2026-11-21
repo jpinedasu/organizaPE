@@ -1,5 +1,7 @@
 import java.util.HashMap;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.Map;
 public class GestorTarea {
     private HashMap<Integer, Tarea> tareas;
@@ -54,5 +56,38 @@ public class GestorTarea {
                 System.out.println("- " + tarea.getTitulo());
             }
         }
+    }
+
+    // ===== Metodos nuevos para conectar con la interfaz (Sprint 2) =====
+
+    //Busca una tarea por su id (devuelve null si no existe)
+    public Tarea buscarTarea(int id) {
+        return tareas.get(id);
+    }
+
+    //Recalcula estado y prioridad de todas las tareas (por ejemplo, para detectar las vencidas)
+    public void actualizarTareas() {
+        for (Tarea tarea : tareas.values()) {
+            tarea.actualizar();
+        }
+    }
+
+    //Devuelve las tareas con ese estado. Si nombreCurso es null, no filtra por curso.
+    //Quedan ordenadas por fecha final (las que vencen antes, primero)
+    public ArrayList<Tarea> filtrar(Estado estado, String nombreCurso) {
+        ArrayList<Tarea> resultado = new ArrayList<>();
+        for (Tarea tarea : tareas.values()) {
+            boolean mismoEstado = tarea.getEst() == estado;
+            boolean mismoCurso = nombreCurso == null || tarea.getCurso().getMateria().equals(nombreCurso);
+            if (mismoEstado && mismoCurso) {
+                resultado.add(tarea);
+            }
+        }
+        Collections.sort(resultado, new Comparator<Tarea>() {
+            public int compare(Tarea a, Tarea b) {
+                return a.getFechaFinal().aLocalDateTime().compareTo(b.getFechaFinal().aLocalDateTime());
+            }
+        });
+        return resultado;
     }
 }
