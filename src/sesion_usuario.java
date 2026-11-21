@@ -55,7 +55,7 @@ public class sesion_usuario extends JFrame {
 	        	boolean encontrado = true;
 	        	String nombre = nameUsu.getText();
 	        	
-	        		for (usuario usu: usuario.getListaUsuarios()) {
+	        		for (Usuario usu: Usuario.getListaUsuarios()) {
 
 	        			if (usu.getNombre().equals(nombre)) {
 	        				
@@ -68,7 +68,7 @@ public class sesion_usuario extends JFrame {
 	        		
 	        		
 	        		if (encontrado) {
-	        		usuario.getListaUsuarios().add(new usuario(nameUsu.getText(),contraseña.getText()));
+	        		usuario.getListaUsuarios().add(new Usuario(nameUsu.getText(),contraseña.getText()));
 	        		
 		        		try {
 			        		
