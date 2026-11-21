@@ -1,6 +1,6 @@
 import java.util.ArrayList;
 
-public class Usuario {
+public class Usuario implements Serializable{
     private int id;
     private String nombre;
     private String contrasena;
@@ -27,7 +27,11 @@ public class Usuario {
     public String getContrasena() {
         return contrasena;
     }
+     public static ArrayList <usuario> 	getListaUsuarios(){
+    		return usuarios; 
+    }
 
+    
     //Setters
     public void setNombre(String nombre) {
         this.nombre = nombre;
@@ -36,6 +40,7 @@ public class Usuario {
         this.contrasena = contrasena;
     }
 
+    
     //Se define que tendra el password, como minimo 6 caracteres, con 1 letra y 1 digito
     public boolean validarContra() {
         if (contrasena == null || contrasena.length() < 6) {
