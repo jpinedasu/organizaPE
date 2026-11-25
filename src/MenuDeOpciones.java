@@ -90,16 +90,14 @@ public class MenuDeOpciones extends JFrame{
 				JOptionPane.showMessageDialog(null, "Tarea '" + idTarea + "' borrada (simulacion).");
 			}
 		});
-		//BOTÓN RECORDATORIO
+		//BOTON RECORDATORIO
 		addRecordatorio.addActionListener(e -> {
-			// Aquí podrías abrir un panel para configurar la clase Recordatorio
 			JOptionPane.showMessageDialog(null, "Configurando Recordatorio");
 		});
 		//BOTON CAMBIAR DE CUENTA
 		cambiarCuenta.addActionListener(e -> {
 			int confirm = JOptionPane.showConfirmDialog(null, "¿Desea cerrar la sesion actual y cambiar de cuenta?", "Cambiar Cuenta", JOptionPane.YES_NO_OPTION);
 			if (confirm == JOptionPane.YES_OPTION) {
-				// Lógica para volver al Login
 				System.out.println("Cambiando de cuenta");
 			}
 		});
