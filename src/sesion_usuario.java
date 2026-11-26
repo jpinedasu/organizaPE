@@ -94,7 +94,3 @@ public class sesion_usuario extends JFrame {
         sesion_usuario ses = new sesion_usuario();
     }
 }
-
-
-
-

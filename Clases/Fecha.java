@@ -54,6 +54,4 @@ public abstract class Fecha {
 		return LocalDateTime.of(ano, mes, dia, hora, minuto, segundo);
 	}
 	
-	
-	
 }
