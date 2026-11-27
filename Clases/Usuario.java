@@ -85,4 +85,52 @@ public class Usuario implements Serializable {
     public String toString() {
         return "Usuario [id=" + id + ", nombre=" + nombre + "]";
     }
+    public static Usuario buscarUsuario(String nombre) {
+    for (Usuario u : usuarios) {
+        if (u.getNombre().equalsIgnoreCase(nombre)) {
+            return u;
+        }
+    }
+    return null;
+    }
+    public static void guardarUsuarios() {
+    try (java.io.ObjectOutputStream salida =
+            new java.io.ObjectOutputStream(
+                new java.io.FileOutputStream("src/info_Usuarios.dat"))) {
+
+        salida.writeObject(usuarios);
+
+    } catch (java.io.IOException e) {
+        System.out.println("Error al guardar usuarios: " + e.getMessage());
+    }
+  }
+
+    @SuppressWarnings("unchecked")
+    public static void cargarUsuarios() {
+    java.io.File archivo = new java.io.File("src/info_Usuarios.dat");
+
+    if (!archivo.exists()) {
+        return;
+    }
+
+    try (java.io.ObjectInputStream entrada =
+            new java.io.ObjectInputStream(
+                new java.io.FileInputStream(archivo))) {
+
+        usuarios = (ArrayList<Usuario>) entrada.readObject();
+
+        int mayorId = 0;
+
+        for (Usuario u : usuarios) {
+            if (u.getId() > mayorId) {
+                mayorId = u.getId();
+            }
+        }
+
+        contador = mayorId + 1;
+
+    } catch (java.io.IOException | ClassNotFoundException e) {
+        System.out.println("Error al cargar usuarios: " + e.getMessage());
+    }
+  }
 }

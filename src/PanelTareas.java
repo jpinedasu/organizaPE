@@ -2,38 +2,27 @@ import javax.swing.*;
 import javax.swing.text.MaskFormatter;
 import java.awt.*;
 import java.text.ParseException;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
+import java.time.format.ResolverStyle;
 
 public class PanelTareas extends JPanel {
 
-    // Botones
     JButton enviar = new JButton("Enviar");
     JButton btnOpciones = new JButton("...");
 
-    // Datos del usuario
     JTextField txtUsuario = new JTextField(10);
 
-    // Cursos disponibles y personalizados
     JComboBox<String> comboCurso = new JComboBox<>(
-        new String[]{
-            "ED II",
-            "CALCULO",
-            "DSOO",
-            "IDWeb",
-            "LINGUISTICA",
-            "RN",
-            "TND"
-        }
+        new String[]{"ED II", "CALCULO", "DSOO", "IDWeb",
+                     "LINGUISTICA", "RN", "TND"}
     );
 
-    // Estado de la tarea
     JComboBox<String> comboEstado = new JComboBox<>(
-        new String[]{
-            "Pendiente",
-            "Completada"
-        }
+        new String[]{"Pendiente", "Completada"}
     );
 
-    // Prioridad y tipo
     JComboBox<String> comboPrioridad = new JComboBox<>(
         new String[]{"Alta", "Media", "Baja"}
     );
@@ -42,50 +31,43 @@ public class PanelTareas extends JPanel {
         new String[]{"Casa", "Universidad", "Trabajo", "Personal"}
     );
 
-    // Descripcion
     JTextArea txtDescripcion = new JTextArea();
 
-    // Gestor de tareas
-    GestorTarea gestor = new GestorTarea();
+    JFormattedTextField txtFechaInicio;
+    JFormattedTextField txtFechaFinal;
+
+    private GestorTarea gestor;
+    private MenuDePendientes menu;
 
     public PanelTareas() {
+        this(new GestorTarea(), null);
+    }
+
+    public PanelTareas(GestorTarea gestor, MenuDePendientes menu) {
+        this.gestor = gestor;
+        this.menu = menu;
 
         setLayout(new BorderLayout(10, 10));
         setBorder(BorderFactory.createEmptyBorder(15, 15, 15, 15));
 
-        // PANEL SUPERIOR
         JPanel panelSuperior = new JPanel(new BorderLayout());
-
         panelSuperior.setBorder(
-            BorderFactory.createMatteBorder(
-                0, 0, 2, 0, Color.GRAY
-            )
+            BorderFactory.createMatteBorder(0, 0, 2, 0, Color.GRAY)
         );
 
         JPanel panelEstado = new JPanel(new BorderLayout());
         panelEstado.setBorder(
             BorderFactory.createTitledBorder("Estado Tarea")
         );
-
         panelEstado.add(comboEstado, BorderLayout.CENTER);
 
-        JLabel lblLogo = new JLabel(
-            "ALDAIR GOD",
-            SwingConstants.CENTER
-        );
+        JLabel lblLogo = new JLabel("ALDAIR GOD", SwingConstants.CENTER);
+        lblLogo.setFont(new Font("Arial", Font.BOLD, 16));
 
-        lblLogo.setFont(
-            new Font("Arial", Font.BOLD, 16)
-        );
-
-        JPanel panelUsuario = new JPanel(
-            new FlowLayout(FlowLayout.RIGHT)
-        );
-
+        JPanel panelUsuario = new JPanel(new FlowLayout(FlowLayout.RIGHT));
         txtUsuario.setBorder(
             BorderFactory.createTitledBorder("Usuario")
         );
-
         panelUsuario.add(txtUsuario);
         panelUsuario.add(btnOpciones);
 
@@ -93,105 +75,54 @@ public class PanelTareas extends JPanel {
         panelSuperior.add(lblLogo, BorderLayout.CENTER);
         panelSuperior.add(panelUsuario, BorderLayout.EAST);
 
-
-        // PANEL CENTRAL
-        JPanel panelCuerpo = new JPanel(
-            new GridLayout(1, 2, 20, 0)
-        );
-
+        JPanel panelCuerpo = new JPanel(new GridLayout(1, 2, 20, 0));
         panelCuerpo.setBorder(
             BorderFactory.createEmptyBorder(10, 0, 0, 0)
         );
 
-
-        // COLUMNA IZQUIERDA
-        JPanel columnaIzquierda = new JPanel(
-            new BorderLayout(0, 10)
-        );
+        JPanel columnaIzquierda = new JPanel(new BorderLayout(0, 10));
 
         comboCurso.setEditable(true);
 
         JPanel panelCurso = new JPanel(new BorderLayout());
-
         panelCurso.setBorder(
             BorderFactory.createTitledBorder("Curso")
         );
-
         panelCurso.add(comboCurso, BorderLayout.CENTER);
 
         txtDescripcion.setLineWrap(true);
         txtDescripcion.setWrapStyleWord(true);
 
-        JScrollPane scrollDescripcion = new JScrollPane(
-            txtDescripcion
-        );
-
+        JScrollPane scrollDescripcion = new JScrollPane(txtDescripcion);
         scrollDescripcion.setBorder(
             BorderFactory.createTitledBorder("Descripción")
         );
 
-        columnaIzquierda.add(
-            panelCurso,
-            BorderLayout.NORTH
-        );
+        columnaIzquierda.add(panelCurso, BorderLayout.NORTH);
+        columnaIzquierda.add(scrollDescripcion, BorderLayout.CENTER);
 
-        columnaIzquierda.add(
-            scrollDescripcion,
-            BorderLayout.CENTER
-        );
-
-
-        // COLUMNA DERECHA
         JPanel columnaDerecha = new JPanel();
-
         columnaDerecha.setLayout(
             new BoxLayout(columnaDerecha, BoxLayout.Y_AXIS)
         );
 
-        columnaDerecha.add(
-            crearMiniMenu("Prioridad", comboPrioridad)
-        );
+        columnaDerecha.add(crearMiniMenu("Prioridad", comboPrioridad));
+        columnaDerecha.add(Box.createVerticalStrut(5));
 
-        columnaDerecha.add(
-            Box.createVerticalStrut(5)
-        );
+        columnaDerecha.add(crearMiniMenu("Tipo", comboTipo));
+        columnaDerecha.add(Box.createVerticalStrut(20));
 
-        columnaDerecha.add(
-            crearMiniMenu("Tipo", comboTipo)
-        );
+        columnaDerecha.add(crearCampoFecha("Fecha Inicio", true));
+        columnaDerecha.add(Box.createVerticalStrut(5));
 
-        columnaDerecha.add(
-            Box.createVerticalStrut(20)
-        );
+        columnaDerecha.add(crearCampoFecha("Fecha Final", false));
+        columnaDerecha.add(Box.createVerticalStrut(5));
 
-        columnaDerecha.add(
-            crearCampoFecha("Fecha Inicio")
-        );
-
-        columnaDerecha.add(
-            Box.createVerticalStrut(5)
-        );
-
-        columnaDerecha.add(
-            crearCampoFecha("Fecha Final")
-        );
-
-        columnaDerecha.add(
-            Box.createVerticalStrut(5)
-        );
-
-        columnaDerecha.add(
-            crearLabelBorde("Tiempo Rest.")
-        );
-
-        columnaDerecha.add(
-            Box.createVerticalStrut(5)
-        );
+        columnaDerecha.add(crearLabelBorde("Tiempo Rest."));
+        columnaDerecha.add(Box.createVerticalStrut(5));
 
         columnaDerecha.add(enviar);
 
-
-        // AGREGAR COLUMNAS
         panelCuerpo.add(columnaIzquierda);
         panelCuerpo.add(columnaDerecha);
 
@@ -199,126 +130,168 @@ public class PanelTareas extends JPanel {
         add(panelCuerpo, BorderLayout.CENTER);
 
         setListeners();
-
     }
 
-
-    // CREAR DESPLEGABLES
-    private JPanel crearMiniMenu(String titulo, JComboBox<String> opciones) {
-
-    JPanel panel = new JPanel(new BorderLayout());
-
-    panel.setBorder(
-        BorderFactory.createTitledBorder(titulo)
-    );
-
-    opciones.setPreferredSize(new Dimension(150, 25));
-
-    panel.add(opciones, BorderLayout.CENTER);
-
-    panel.setAlignmentX(Component.LEFT_ALIGNMENT);
-    panel.setMaximumSize(
-        new Dimension(Integer.MAX_VALUE, 60)
-    );
-
-    return panel;
-    }
-
-
-    // CREAR CAMPOS DE FECHA
-    private JPanel crearCampoFecha(String titulo) {
-
-    JPanel panel = new JPanel(new BorderLayout());
-
-    panel.setBorder(
-        BorderFactory.createTitledBorder(titulo)
-    );
-
-    try {
-        MaskFormatter formato = new MaskFormatter("##/##/####");
-        formato.setPlaceholderCharacter('_');
-
-        JFormattedTextField fecha = new JFormattedTextField(formato);
-
-        fecha.setPreferredSize(new Dimension(150, 25));
-
-        panel.add(fecha, BorderLayout.CENTER);
-
-    } catch (ParseException e) {
-        System.out.println("Error: " + e.getMessage());
-    }
-
-    panel.setAlignmentX(Component.LEFT_ALIGNMENT);
-    panel.setMaximumSize(
-        new Dimension(Integer.MAX_VALUE, 60)
-    );
-
-    return panel;
-    }
-
-    // CREAR ETIQUETAS CON BORDE
-    private JPanel crearLabelBorde(String titulo) {
-
+    private JPanel crearMiniMenu(
+        String titulo, JComboBox<String> opciones
+    ) {
         JPanel panel = new JPanel(new BorderLayout());
+        panel.setBorder(BorderFactory.createTitledBorder(titulo));
 
-        panel.setBorder(
-            BorderFactory.createTitledBorder(titulo)
-        );
+        opciones.setPreferredSize(new Dimension(150, 25));
+
+        panel.add(opciones, BorderLayout.CENTER);
+        panel.setAlignmentX(Component.LEFT_ALIGNMENT);
+        panel.setMaximumSize(new Dimension(Integer.MAX_VALUE, 60));
+
+        return panel;
+    }
+
+    private JPanel crearCampoFecha(String titulo, boolean esInicio) {
+        JPanel panel = new JPanel(new BorderLayout());
+        panel.setBorder(BorderFactory.createTitledBorder(titulo));
+
+        try {
+            MaskFormatter formato = new MaskFormatter("##/##/####");
+            formato.setPlaceholderCharacter('_');
+
+            JFormattedTextField fecha =
+                new JFormattedTextField(formato);
+
+            fecha.setPreferredSize(new Dimension(150, 25));
+
+            if (esInicio) {
+                txtFechaInicio = fecha;
+                txtFechaInicio.setText(
+                    LocalDate.now().format(
+                        DateTimeFormatter.ofPattern("dd/MM/uuuu")
+                    )
+                );
+                txtFechaInicio.setEditable(false);
+            } else {
+                txtFechaFinal = fecha;
+            }
+
+            panel.add(fecha, BorderLayout.CENTER);
+
+        } catch (ParseException e) {
+            System.out.println("Error: " + e.getMessage());
+        }
+
+        panel.setAlignmentX(Component.LEFT_ALIGNMENT);
+        panel.setMaximumSize(new Dimension(Integer.MAX_VALUE, 60));
+
+        return panel;
+    }
+
+    private JPanel crearLabelBorde(String titulo) {
+        JPanel panel = new JPanel(new BorderLayout());
+        panel.setBorder(BorderFactory.createTitledBorder(titulo));
 
         JLabel etiqueta = new JLabel(" ");
-
         panel.add(etiqueta, BorderLayout.CENTER);
 
         return panel;
     }
 
-    // EVENTOS DE LOS BOTONES
     public void setListeners() {
 
         enviar.addActionListener(e -> {
 
-            String curso = comboCurso.getSelectedItem().toString();
-            String estado = comboEstado.getSelectedItem().toString();
-            String descripcion = txtDescripcion.getText().trim();
-            String prioridad = comboPrioridad.getSelectedItem().toString();
-            String tipo = comboTipo.getSelectedItem().toString();
+            // Obtener los datos del formulario
+            String nombreUsuario = txtUsuario.getText().trim();
+            String curso = comboCurso.getSelectedItem() == null
+                ? ""
+                : comboCurso.getSelectedItem().toString().trim();
 
-            if (curso.trim().isEmpty() || descripcion.isEmpty()) {
+            String descripcion = txtDescripcion.getText().trim();
+            String tipo = comboTipo.getSelectedItem().toString();
+            String estado = comboEstado.getSelectedItem().toString();
+
+            String fechaTexto = txtFechaFinal.getText().trim();
+
+            // Validar campos
+            if (nombreUsuario.isEmpty()
+                    || curso.isEmpty()
+                    || descripcion.isEmpty()
+                    || fechaTexto.contains("_")) {
 
                 JOptionPane.showMessageDialog(
                     this,
-                    "Completa el curso y la descripción."
+                    "Completa el usuario, curso, descripción y fecha final."
                 );
-
                 return;
             }
 
-            JOptionPane.showMessageDialog(
-                this,
-                "Datos de la tarea:\n" +
-                "Curso: " + curso +
-                "\nEstado: " + estado +
-                "\nDescripción: " + descripcion +
-                "\nPrioridad: " + prioridad +
-                "\nTipo: " + tipo
-            );
+            // Buscar al usuario registrado
+            Usuario usuario = Usuario.buscarUsuario(nombreUsuario);
 
+            if (usuario == null) {
+                JOptionPane.showMessageDialog(
+                    this,
+                    "No existe un usuario registrado con ese nombre."
+                );
+                return;
+            }
+
+            try {
+                // Convertir la fecha escrita
+                DateTimeFormatter formato =
+                    DateTimeFormatter.ofPattern("dd/MM/uuuu")
+                        .withResolverStyle(ResolverStyle.STRICT);
+
+                LocalDate fecha = LocalDate.parse(fechaTexto, formato);
+
+                // Crear los objetos necesarios
+                Fecha_Final fechaFinal = new Fecha_Final(
+                    fecha.getYear(),
+                    fecha.getMonthValue(),
+                    fecha.getDayOfMonth(),
+                    23, 59, 0
+                );
+
+                Curso materia = new Curso(curso, 0);
+
+                Categoria categoria = new Categoria(tipo, materia);
+
+                // Crear la tarea
+                Tarea nuevaTarea = new Tarea(
+                    curso,
+                    descripcion,
+                    usuario,
+                    categoria,
+                    fechaFinal
+                );
+
+                // Registrar el estado elegido
+                if (estado.equals("Completada")) {
+                    nuevaTarea.marcarCompletada();
+                }
+
+                // Agregar al gestor compartido
+                gestor.agregarTarea(nuevaTarea);
+
+                // Actualizar el menú
+                if (menu != null) {
+                    menu.refrescar();
+                }
+
+                JOptionPane.showMessageDialog(
+                    this,
+                    "¡Tarea registrada correctamente!"
+                );
+
+                // Limpiar algunos campos
+                txtDescripcion.setText("");
+                txtFechaFinal.setValue(null);
+                comboEstado.setSelectedIndex(0);
+
+            } catch (DateTimeParseException ex) {
+                JOptionPane.showMessageDialog(
+                    this,
+                    "La fecha no es válida. Usa el formato DD/MM/AAAA."
+                );
+            }
         });
-
     }
-
-    // PRUEBA DE LA VENTANA
-    public static void main(String[] args) {
-
-        JFrame ventana = new JFrame("Detalle de Tarea");
-
-        ventana.setDefaultCloseOperation(
-            JFrame.EXIT_ON_CLOSE
-        );
-        ventana.setSize(1000, 600);
-        ventana.setLocationRelativeTo(null);
-        ventana.add(new PanelTareas());
-        ventana.setVisible(true);
-    }
-
 }
