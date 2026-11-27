@@ -256,7 +256,6 @@ public class PanelTareas extends JPanel {
     return panel;
     }
 
-
     // CREAR ETIQUETAS CON BORDE
     private JPanel crearLabelBorde(String titulo) {
 
@@ -272,7 +271,6 @@ public class PanelTareas extends JPanel {
 
         return panel;
     }
-
 
     // EVENTOS DE LOS BOTONES
     public void setListeners() {
@@ -309,7 +307,6 @@ public class PanelTareas extends JPanel {
 
     }
 
-
     // PRUEBA DE LA VENTANA
     public static void main(String[] args) {
 
@@ -318,13 +315,9 @@ public class PanelTareas extends JPanel {
         ventana.setDefaultCloseOperation(
             JFrame.EXIT_ON_CLOSE
         );
-
         ventana.setSize(1000, 600);
-
         ventana.setLocationRelativeTo(null);
-
         ventana.add(new PanelTareas());
-
         ventana.setVisible(true);
     }
 
