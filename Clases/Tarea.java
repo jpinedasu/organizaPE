@@ -83,6 +83,10 @@ public class Tarea {
         this.est = Estado.COMPLETADO;
     }
 
+    public void setEstado(Estado estado) {
+    this.est = estado;
+    }
+
     public boolean estaCompletada() {
         return est == Estado.COMPLETADO;
     }
