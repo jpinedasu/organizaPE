@@ -1,18 +1,18 @@
-import java.util.HashMap;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Comparator;
-import java.util.Map;
+import java.io.*;
+import java.util.*;
 public class GestorTarea {
     private HashMap<Integer, Tarea> tareas;
     public GestorTarea() {
         tareas = new HashMap<>();
     }
+    //Al agregar o eliminar, se guardan las tareas en el archivo
     public void agregarTarea(Tarea tarea) {
         tareas.put(tarea.getId(), tarea);
+        guardarTareas();
     }
     public void eliminarTarea(int id) {
         tareas.remove(id);
+        guardarTareas();
     }
     public void mostrarPendientes() {
         for (Tarea tarea : tareas.values()) {
@@ -58,8 +58,6 @@ public class GestorTarea {
         }
     }
 
-    // ===== Metodos nuevos para conectar con la interfaz (Sprint 2) =====
-
     //Busca una tarea por su id (devuelve null si no existe)
     public Tarea buscarTarea(int id) {
         return tareas.get(id);
@@ -72,14 +70,21 @@ public class GestorTarea {
         }
     }
 
-    //Devuelve las tareas con ese estado. Si nombreCurso es null, no filtra por curso.
-    //Quedan ordenadas por fecha final (las que vencen antes, primero)
+    //Filtra por estado y curso (curso null = todos los cursos), de todos los usuarios
     public ArrayList<Tarea> filtrar(Estado estado, String nombreCurso) {
+        return filtrar(estado, nombreCurso, null);
+    }
+
+    //Filtra por estado, curso y dueño
+    //Quedan ordenadas por fecha final (las que vencen antes, primero)
+    public ArrayList<Tarea> filtrar(Estado estado, String nombreCurso, Usuario duenio) {
         ArrayList<Tarea> resultado = new ArrayList<>();
         for (Tarea tarea : tareas.values()) {
             boolean mismoEstado = tarea.getEst() == estado;
             boolean mismoCurso = nombreCurso == null || tarea.getCurso().getMateria().equals(nombreCurso);
-            if (mismoEstado && mismoCurso) {
+            //Se compara por id porque al cargar del archivo el objeto Usuario es una copia
+            boolean mismoDuenio = duenio == null || tarea.getPersona().getId() == duenio.getId();
+            if (mismoEstado && mismoCurso && mismoDuenio) {
                 resultado.add(tarea);
             }
         }
@@ -89,5 +94,36 @@ public class GestorTarea {
             }
         });
         return resultado;
+    }
+
+    //Guarda todas las tareas en un archivo de objetos
+    public void guardarTareas() {
+        new File("src").mkdirs(); //crea la carpeta si no existe
+        try (ObjectOutputStream salida = new ObjectOutputStream(new FileOutputStream("src/info_Tareas.dat"))) {
+            salida.writeObject(tareas);
+        } catch (IOException e) {
+            System.out.println("Error al guardar tareas: " + e.getMessage());
+        }
+    }
+
+    //Carga las tareas guardadas
+    @SuppressWarnings("unchecked")
+    public void cargarTareas() {
+        File archivo = new File("src/info_Tareas.dat");
+        if (!archivo.exists()) {
+            return;
+        }
+        try (ObjectInputStream entrada = new ObjectInputStream(new FileInputStream(archivo))) {
+            tareas = (HashMap<Integer, Tarea>) entrada.readObject();
+            int mayorId = 0;
+            for (int id : tareas.keySet()) {
+                if (id > mayorId) {
+                    mayorId = id;
+                }
+            }
+            Tarea.setContador(mayorId + 1);
+        } catch (IOException | ClassNotFoundException e) {
+            System.out.println("Error al cargar tareas: " + e.getMessage());
+        }
     }
 }
