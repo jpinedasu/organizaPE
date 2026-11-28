@@ -1,6 +1,4 @@
-import java.awt.BorderLayout;
-import java.awt.FlowLayout;
-import java.awt.GridLayout;
+import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.util.ArrayList;
@@ -34,8 +32,7 @@ public class MenuDePendientes extends JFrame{
 	JLabel [] cursos = {
 			edII, calculo, dsoo, idw, linguis, rn, tnd
 	};
-	
-	//--- Conexion con la logica (Sprint 2) ---
+
 	private GestorTarea gestor;
 	private ArrayList<Tarea> tareasMostradas = new ArrayList<>();
 	DefaultListModel<String> modeloLista = new DefaultListModel<>();
@@ -49,7 +46,11 @@ public class MenuDePendientes extends JFrame{
 	
 	public MenuDePendientes(GestorTarea gestor) {
 		this.gestor = gestor;
-		setTitle("Tareas");
+		if (Usuario.getActual() != null) {
+			setTitle("Tareas de " + Usuario.getActual().getNombre());
+		} else {
+			setTitle("Tareas");
+		}
 		setSize(600,500);
 		setDefaultCloseOperation(EXIT_ON_CLOSE);
 		
@@ -113,6 +114,7 @@ public class MenuDePendientes extends JFrame{
 					JOptionPane.showMessageDialog(MenuDePendientes.this, "Selecciona una tarea de la lista");
 				} else {
 					tareasMostradas.get(pos).marcarCompletada();
+					gestor.guardarTareas();
 					refrescar();
 				}
 			}
@@ -138,7 +140,8 @@ public class MenuDePendientes extends JFrame{
 			curso = (String) selectCurso.getSelectedItem();
 		}
 		
-		tareasMostradas = gestor.filtrar(estado, curso);
+		//Solo las tareas del usuario que inicio sesion 
+		tareasMostradas = gestor.filtrar(estado, curso, Usuario.getActual());
 		modeloLista.clear();
 		for (Tarea t : tareasMostradas) {
 			modeloLista.addElement(textoTarea(t));
@@ -150,7 +153,9 @@ public class MenuDePendientes extends JFrame{
 	private String textoTarea(Tarea t) {
 		Fecha_Final f = t.getFechaFinal();
 		String fecha = String.format("%02d/%02d/%04d", f.getDia(), f.getMes(), f.getAno());
-		return "[" + t.getPrioridad() + "] " + t.getTitulo() + " - " + t.getCurso().getMateria() + " - vence " + fecha;
+		//En el formulario el titulo es el curso, asi que se muestra la descripcion
+		String detalle = t.getDescripcion().isEmpty() ? t.getTitulo() : t.getDescripcion();
+		return "[" + t.getPrioridad() + "] " + t.getCurso().getMateria() + ": " + detalle + " - vence " + fecha;
 	}
 	
 }
