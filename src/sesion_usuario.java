@@ -20,7 +20,7 @@ public class sesion_usuario extends JFrame {
 
         setTitle("Registro de usuario");
         setSize(500, 600);
-        setDefaultCloseOperation(EXIT_ON_CLOSE);
+        setDefaultCloseOperation(DISPOSE_ON_CLOSE);
 
         panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
 
