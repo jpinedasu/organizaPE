@@ -44,6 +44,12 @@ public class pagInicio extends JFrame{
 	}
 	
 	public void listeners () {
+		initSesion.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent e) {
+				new panelIniciarSesion();
+			}
+		});
+		
 		regUsu.addActionListener(new ActionListener() {
 			public void actionPerformed( ActionEvent e) {
 				
@@ -60,16 +66,3 @@ public class pagInicio extends JFrame{
 		pagInicio p1 = new pagInicio();
 	}
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
