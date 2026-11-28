@@ -1,4 +1,6 @@
-public class Curso {
+import java.io.*;
+
+public class Curso implements Serializable {
     private String materia;
     private int creditos;
     private String dia;
