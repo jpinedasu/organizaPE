@@ -1,4 +1,6 @@
-public class Tarea {
+import java.io.Serializable;
+
+public class Tarea implements Serializable {
     private int id;                    //Automatico
     private String titulo;             //Usuario
     private String descripcion;        //Usuario
@@ -28,6 +30,11 @@ public class Tarea {
     //Constructor sobrecargado que no cuenta con descripcion
     public Tarea(String titulo, Usuario persona, Categoria categoria, Fecha_Final fechaFinal) {
         this(titulo, "", persona, categoria, fechaFinal);
+    }
+
+    //Se usa al cargar tareas del archivo, para que los nuevos ids continuen la numeracion
+    public static void setContador(int valor) {
+        contador = valor;
     }
 
     //Getters
