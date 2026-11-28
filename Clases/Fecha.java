@@ -1,5 +1,6 @@
+import java.io.Serializable;
 import java.time.LocalDateTime;
-public abstract class Fecha {
+public abstract class Fecha implements Serializable {
 	private int ano;
 	private int mes;
 	private int dia;
