@@ -130,6 +130,12 @@ public class PanelTareas extends JPanel {
         add(panelCuerpo, BorderLayout.CENTER);
 
         setListeners();
+
+        //El usuario es el que inicio sesion 
+        if (Usuario.getActual() != null) {
+            txtUsuario.setText(Usuario.getActual().getNombre());
+            txtUsuario.setEditable(false);
+        }
     }
 
     private JPanel crearMiniMenu(
