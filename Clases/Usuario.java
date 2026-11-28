@@ -8,8 +8,10 @@ public class Usuario implements Serializable {
     //Lista de todos los usuarios registrados (para evitar duplicados)
     private static ArrayList<Usuario> usuarios = new ArrayList<>();
     private static int contador = 1;
+    //Usuario que inicio sesion 
+    private static Usuario actual = null;
 
-    //Constructor: el id se asigna automaticamente
+    //Id asignado automaticamente
     public Usuario(String nombre, String contrasena) {
         this.id = contador;
         contador++;
@@ -17,12 +19,11 @@ public class Usuario implements Serializable {
         this.contrasena = contrasena;
     }
 
-    //Devuelve la lista de usuarios registrados (la usa la ventana de registro)
+    //Devuelve la lista de usuarios registrados
     public static ArrayList<Usuario> getListaUsuarios() {
         return usuarios;
     }
 
-    //Getters
     public int getId() {
         return id;
     }
@@ -33,7 +34,6 @@ public class Usuario implements Serializable {
         return contrasena;
     }
 
-    //Setters
     public void setNombre(String nombre) {
         this.nombre = nombre;
     }
@@ -60,7 +60,7 @@ public class Usuario implements Serializable {
         return hayLetra && hayDigito;
     }
 
-    //Metodo booleano: revisa si ya existe un usuario con ese nombre
+    //Se revisa si ya existe un usuario con el mismo nombre
     public static boolean existeNombre(String nombre) {
         for (Usuario u : usuarios) {
             if (u.getNombre().equalsIgnoreCase(nombre)) {
@@ -82,6 +82,24 @@ public class Usuario implements Serializable {
         return true;
     }
 
+    //Comprueba nombre y contrasena; si son correctos queda como usuario actual
+    public static boolean iniciarSesion(String nombre, String contrasena) {
+        Usuario u = buscarUsuario(nombre);
+        if (u != null && u.getContrasena().equals(contrasena)) {
+            actual = u;
+            return true;
+        }
+        return false;
+    }
+
+    public static Usuario getActual() {
+        return actual;
+    }
+
+    public static void cerrarSesion() {
+        actual = null;
+    }
+
     public String toString() {
         return "Usuario [id=" + id + ", nombre=" + nombre + "]";
     }
@@ -94,6 +112,7 @@ public class Usuario implements Serializable {
     return null;
     }
     public static void guardarUsuarios() {
+    new java.io.File("src").mkdirs(); //crea la carpeta si no existe
     try (java.io.ObjectOutputStream salida =
             new java.io.ObjectOutputStream(
                 new java.io.FileOutputStream("src/info_Usuarios.dat"))) {
