@@ -1,21 +1,24 @@
 import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.awt.Color;
-import java.awt.event.ActionListener;
-import java.awt.event.ActionEvent;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 
 public class MenuDeOpciones extends JFrame {
     JButton addTarea = new JButton("Nueva Tarea");
+    JButton verTareas = new JButton("Ver tareas");
     JButton borrarTarea = new JButton("Borrar Tarea");
     JButton addRecordatorio = new JButton("Recordatorio");
     JButton personalizar = new JButton("Personalizar");
     JButton cambiarCuenta = new JButton("Cambiar de Cuenta");
     JButton cerrarSesion = new JButton("Cerrar Sesion");
     JPanel panelContenedor = new JPanel();
+    // Gestor compartido por todas las ventanas
+    private GestorTarea gestor;
+
     JButton[] botones = {
         addTarea,
+        verTareas,
         borrarTarea,
         addRecordatorio,
         personalizar,
@@ -23,7 +26,8 @@ public class MenuDeOpciones extends JFrame {
         cerrarSesion
     };
 
-    public MenuDeOpciones() {
+    public MenuDeOpciones(GestorTarea gestor) {
+        this.gestor = gestor;
         setTitle("Menu de Opciones");
         setSize(500, 600);
         setLayout(new BorderLayout());
@@ -63,12 +67,13 @@ public class MenuDeOpciones extends JFrame {
         );
         panelContenedor.add(addTarea);
         panelContenedor.add(Box.createVerticalStrut(10));
+        panelContenedor.add(verTareas);
+        panelContenedor.add(Box.createVerticalStrut(10));
         panelContenedor.add(borrarTarea);
         panelContenedor.add(Box.createVerticalStrut(10));
         panelContenedor.add(addRecordatorio);
         panelContenedor.add(Box.createVerticalStrut(10));
         panelContenedor.add(personalizar);
-        panelContenedor.add(Box.createVerticalStrut(10));
         panelContenedor.add(Box.createVerticalGlue());
         panelContenedor.add(cambiarCuenta);
         panelContenedor.add(cerrarSesion);
@@ -77,44 +82,41 @@ public class MenuDeOpciones extends JFrame {
 
     // Configura las acciones de los botones
     public void configurarBotones() {
-
-        // BOTON NUEVA TAREA
-        addTarea.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-
-                JOptionPane.showMessageDialog(
-                    MenuDeOpciones.this,
-                    "Abriendo formulario para Nueva Tarea"
-                );
-            }
+        // NUEVA TAREA
+        addTarea.addActionListener(e -> {
+            JFrame ventana = new JFrame("OrganizaPE - Nueva tarea");
+            ventana.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+            ventana.setSize(1000, 600);
+            ventana.setLocationRelativeTo(null);
+            // Utiliza el mismo gestor
+            PanelTareas panel = new PanelTareas(gestor, null);
+            ventana.add(panel);
+            ventana.setVisible(true);
         });
 
-        // BOTON BORRAR TAREA
+        // VER TAREAS
+        verTareas.addActionListener(e -> {
+            // Utiliza el mismo gestor
+            new MenuDePendientes(gestor);
+        });
+
+        // BORRAR TAREA
         borrarTarea.addActionListener(e -> {
-            String idTarea = JOptionPane.showInputDialog(
+            JOptionPane.showMessageDialog(
                 this,
-                "Ingrese el nombre o ID de la tarea a borrar:"
+                "La función de borrar tareas se conectará después."
             );
-            if (idTarea != null && !idTarea.trim().isEmpty()) {
-
-                JOptionPane.showMessageDialog(
-                    this,
-                    "Tarea '" + idTarea + "' borrada (simulacion)."
-                );
-            }
         });
 
-        // BOTON RECORDATORIO
+        // RECORDATORIO
         addRecordatorio.addActionListener(e -> {
-
             JOptionPane.showMessageDialog(
                 this,
                 "Configurando Recordatorio"
             );
         });
 
-        // BOTON CAMBIAR CUENTA
+        // CAMBIAR CUENTA
         cambiarCuenta.addActionListener(e -> {
             int confirm = JOptionPane.showConfirmDialog(
                 this,
@@ -122,13 +124,12 @@ public class MenuDeOpciones extends JFrame {
                 "Cambiar Cuenta",
                 JOptionPane.YES_NO_OPTION
             );
-
             if (confirm == JOptionPane.YES_OPTION) {
                 System.out.println("Cambiando de cuenta");
             }
         });
 
-        // BOTON CERRAR SESION
+        // CERRAR SESION
         cerrarSesion.addActionListener(e -> {
             int confirm = JOptionPane.showConfirmDialog(
                 this,
@@ -136,7 +137,6 @@ public class MenuDeOpciones extends JFrame {
                 "Cerrar Sesion",
                 JOptionPane.YES_NO_OPTION
             );
-
             if (confirm == JOptionPane.YES_OPTION) {
                 dispose();
             }
