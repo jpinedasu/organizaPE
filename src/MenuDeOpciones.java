@@ -295,13 +295,21 @@ public class MenuDeOpciones extends JFrame {
 
             int confirm = JOptionPane.showConfirmDialog(
                 this,
-                "¿Desea cerrar la sesion actual y cambiar de cuenta?",
+                "¿Desea cerrar la sesión actual y cambiar de cuenta?",
                 "Cambiar Cuenta",
                 JOptionPane.YES_NO_OPTION
             );
 
             if (confirm == JOptionPane.YES_OPTION) {
-                System.out.println("Cambiando de cuenta");
+
+                // Cerrar la sesión del usuario actual
+                Usuario.cerrarSesion();
+
+                // Cerrar el menú actual
+                dispose();
+
+                // Abrir la selección de usuarios
+                new panelIniciarSesion();
             }
         });
 
