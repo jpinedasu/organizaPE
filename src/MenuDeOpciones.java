@@ -1,8 +1,10 @@
 import java.awt.BorderLayout;
 import java.awt.Dimension;
+import java.util.ArrayList;
 import java.awt.Color;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
+import java.util.ArrayList;
 
 public class MenuDeOpciones extends JFrame {
     JButton addTarea = new JButton("Nueva Tarea");
@@ -15,7 +17,6 @@ public class MenuDeOpciones extends JFrame {
     JPanel panelContenedor = new JPanel();
     // Gestor compartido por todas las ventanas
     private GestorTarea gestor;
-
     JButton[] botones = {
         addTarea,
         verTareas,
@@ -25,7 +26,6 @@ public class MenuDeOpciones extends JFrame {
         cambiarCuenta,
         cerrarSesion
     };
-
     public MenuDeOpciones(GestorTarea gestor) {
         this.gestor = gestor;
         setTitle("Menu de Opciones");
@@ -102,18 +102,101 @@ public class MenuDeOpciones extends JFrame {
 
         // BORRAR TAREA
         borrarTarea.addActionListener(e -> {
-            JOptionPane.showMessageDialog(
-                this,
-                "La función de borrar tareas se conectará después."
-            );
-        });
 
-        // RECORDATORIO
-        addRecordatorio.addActionListener(e -> {
-            JOptionPane.showMessageDialog(
+            String nombre = JOptionPane.showInputDialog(
                 this,
-                "Configurando Recordatorio"
+                "Ingrese el nombre de la tarea que desea borrar:"
             );
+
+            if (nombre == null || nombre.trim().isEmpty()) {
+                return;
+            }
+
+            nombre = nombre.trim();
+
+            // Buscar coincidencias entre las tareas del usuario
+            ArrayList<Tarea> coincidencias = new ArrayList<>();
+
+            for (Estado estado : Estado.values()) {
+
+                ArrayList<Tarea> tareas = gestor.filtrar(
+                    estado,
+                    null,
+                    Usuario.getActual()
+                );
+
+                for (Tarea tarea : tareas) {
+
+                    if (tarea.getTitulo().equalsIgnoreCase(nombre)) {
+                        coincidencias.add(tarea);
+                    }
+                }
+            }
+
+            if (coincidencias.isEmpty()) {
+
+                JOptionPane.showMessageDialog(
+                    this,
+                    "No se encontró ninguna tarea con ese nombre."
+                );
+
+                return;
+            }
+
+            // Si hay varias tareas con el mismo nombre, permitir elegir
+            Tarea tareaElegida;
+
+            if (coincidencias.size() == 1) {
+
+                tareaElegida = coincidencias.get(0);
+
+            } else {
+
+                Tarea[] opciones = coincidencias.toArray(new Tarea[0]);
+
+                tareaElegida = (Tarea) JOptionPane.showInputDialog(
+                    this,
+                    "Hay varias tareas con ese nombre. Selecciona una:",
+                    "Seleccionar tarea",
+                    JOptionPane.QUESTION_MESSAGE,
+                    null,
+                    opciones,
+                    opciones[0]
+                );
+
+                if (tareaElegida == null) {
+                    return;
+                }
+            }
+
+            int confirmacion = JOptionPane.showConfirmDialog(
+                this,
+                "¿Desea eliminar esta tarea?\n"
+                    + tareaElegida.getTitulo()
+                    + "\n"
+                    + tareaElegida.getDescripcion(),
+                "Confirmar eliminación",
+                JOptionPane.YES_NO_OPTION
+            );
+
+            if (confirmacion == JOptionPane.YES_OPTION) {
+
+                gestor.eliminarTarea(tareaElegida.getId());
+                gestor.guardarTareas();
+
+                // Actualizar las ventanas de pendientes abiertas
+                for (java.awt.Frame ventana : java.awt.Frame.getFrames()) {
+
+                    if (ventana instanceof MenuDePendientes) {
+                        ((MenuDePendientes) ventana).refrescar();
+                    }
+                }
+
+                JOptionPane.showMessageDialog(
+                    this,
+                    "Tarea eliminada correctamente."
+                );
+            }
         });
 
         // CAMBIAR CUENTA
