@@ -315,16 +315,19 @@ public class MenuDeOpciones extends JFrame {
 
         // CERRAR SESION
         cerrarSesion.addActionListener(e -> {
-
             int confirm = JOptionPane.showConfirmDialog(
                 this,
-                "¿Esta seguro que desea salir?",
-                "Cerrar Sesion",
+                "¿Está seguro que desea cerrar sesión?",
+                "Cerrar Sesión",
                 JOptionPane.YES_NO_OPTION
             );
-
             if (confirm == JOptionPane.YES_OPTION) {
+                // Cerrar la sesión del usuario actual
+                Usuario.cerrarSesion();
+                // Cerrar el menú actual
                 dispose();
+                // Volver a la pantalla de inicio
+                new pagInicio();
             }
         });
     }
