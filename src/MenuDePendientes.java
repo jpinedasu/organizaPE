@@ -2,13 +2,11 @@ import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.util.ArrayList;
-
 import javax.swing.*;
 
 public class MenuDePendientes extends JFrame{
 	JLabel msgpendientes = new JLabel("Pendientes");
 	JComboBox<String> selectCurso = new JComboBox<> ();
-	
 	JLabel edII = new JLabel("ED II");
 	JLabel calculo = new JLabel("CALCULO");
 	JLabel dsoo = new JLabel("DSOO");
@@ -16,9 +14,7 @@ public class MenuDePendientes extends JFrame{
 	JLabel linguis = new JLabel("LINGUISTICA");
 	JLabel rn  = new JLabel("RN");
 	JLabel tnd  = new JLabel("TND");	
-	
 	JLabel msgCursos = new JLabel("Cursos a elegir");
-	
 	JPanel panelPrinc = new JPanel(new GridLayout(1,2,5,5));
 	JPanel panelDerecha = new JPanel(new FlowLayout());
 	JPanel panelIzquierda = new JPanel(new BorderLayout(5,5));
@@ -52,7 +48,7 @@ public class MenuDePendientes extends JFrame{
 			setTitle("Tareas");
 		}
 		setSize(600,500);
-		setDefaultCloseOperation(EXIT_ON_CLOSE);
+		setDefaultCloseOperation(DISPOSE_ON_CLOSE);
 		
 		setElementsDerecha();
 		setElementsIzquierda();

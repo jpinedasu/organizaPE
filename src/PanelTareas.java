@@ -23,8 +23,9 @@ public class PanelTareas extends JPanel {
         new String[]{"Pendiente", "Completada"}
     );
 
+    // La prioridad se calcula automáticamente
     JComboBox<String> comboPrioridad = new JComboBox<>(
-        new String[]{"Alta", "Media", "Baja"}
+        new String[]{"Automática"}
     );
 
     JComboBox<String> comboTipo = new JComboBox<>(
@@ -106,6 +107,9 @@ public class PanelTareas extends JPanel {
             new BoxLayout(columnaDerecha, BoxLayout.Y_AXIS)
         );
 
+        // El usuario no puede modificar la prioridad
+        comboPrioridad.setEnabled(false);
+
         columnaDerecha.add(crearMiniMenu("Prioridad", comboPrioridad));
         columnaDerecha.add(Box.createVerticalStrut(5));
 
@@ -131,7 +135,7 @@ public class PanelTareas extends JPanel {
 
         setListeners();
 
-        //El usuario es el que inicio sesion 
+        // El usuario es el que inició sesión
         if (Usuario.getActual() != null) {
             txtUsuario.setText(Usuario.getActual().getNombre());
             txtUsuario.setEditable(false);
@@ -206,6 +210,7 @@ public class PanelTareas extends JPanel {
 
             // Obtener los datos del formulario
             String nombreUsuario = txtUsuario.getText().trim();
+
             String curso = comboCurso.getSelectedItem() == null
                 ? ""
                 : comboCurso.getSelectedItem().toString().trim();
@@ -273,15 +278,12 @@ public class PanelTareas extends JPanel {
                 if (estado.equals("Completada")) {
                     nuevaTarea.marcarCompletada();
                 }
-
                 // Agregar al gestor compartido
                 gestor.agregarTarea(nuevaTarea);
-
                 // Actualizar el menú
                 if (menu != null) {
                     menu.refrescar();
                 }
-
                 JOptionPane.showMessageDialog(
                     this,
                     "¡Tarea registrada correctamente!"
@@ -291,7 +293,6 @@ public class PanelTareas extends JPanel {
                 txtDescripcion.setText("");
                 txtFechaFinal.setValue(null);
                 comboEstado.setSelectedIndex(0);
-
             } catch (DateTimeParseException ex) {
                 JOptionPane.showMessageDialog(
                     this,

@@ -20,6 +20,9 @@ public class MenuDeOpciones extends JFrame {
     // Gestor compartido por todas las ventanas
     private GestorTarea gestor;
 
+    // NUEVO: referencia a la ventana de pendientes
+    private MenuDePendientes ventanaPendientes;
+
     JButton[] botones = {
         addTarea,
         verTareas,
@@ -111,8 +114,8 @@ public class MenuDeOpciones extends JFrame {
             ventana.setSize(1000, 600);
             ventana.setLocationRelativeTo(null);
 
-            // Utiliza el mismo gestor
-            PanelTareas panel = new PanelTareas(gestor, null);
+            // Utiliza el mismo gestor y conecta con pendientes
+            PanelTareas panel = new PanelTareas(gestor, ventanaPendientes);
 
             ventana.add(panel);
             ventana.setVisible(true);
@@ -121,8 +124,19 @@ public class MenuDeOpciones extends JFrame {
         // VER TAREAS
         verTareas.addActionListener(e -> {
 
-            // Utiliza el mismo gestor
-            new MenuDePendientes(gestor);
+            // Crear la ventana si todavía no existe
+            if (ventanaPendientes == null ||
+                    !ventanaPendientes.isDisplayable()) {
+
+                ventanaPendientes = new MenuDePendientes(gestor);
+
+            } else {
+
+                // Si ya existe, actualizarla y mostrarla
+                ventanaPendientes.refrescar();
+                ventanaPendientes.setVisible(true);
+                ventanaPendientes.toFront();
+            }
         });
 
         // BORRAR TAREA
