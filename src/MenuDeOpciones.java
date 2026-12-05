@@ -244,16 +244,8 @@ public class MenuDeOpciones extends JFrame {
             // Obtener las tareas del usuario actual
             ArrayList<Tarea> tareasUsuario = new ArrayList<>();
 
-            for (Estado estado : Estado.values()) {
-
-                ArrayList<Tarea> tareas = gestor.filtrar(
-                    estado,
-                    null,
-                    Usuario.getActual()
-                );
-
-                tareasUsuario.addAll(tareas);
-            }
+            gestor.actualizarTareas();
+            tareasUsuario.addAll(gestor.filtrar(Estado.NO_COMPLETADO, null, Usuario.getActual()));
 
             // Comprobar los recordatorios
             ArrayList<String> avisos = new ArrayList<>();
@@ -320,7 +312,9 @@ public class MenuDeOpciones extends JFrame {
                 Usuario.cerrarSesion();
 
                 // Cerrar el menú actual
-                dispose();
+                for (java.awt.Frame f : java.awt.Frame.getFrames()) {
+                    f.dispose();
+                }
 
                 // Abrir la selección de usuarios
                 new panelIniciarSesion();
@@ -339,7 +333,9 @@ public class MenuDeOpciones extends JFrame {
                 // Cerrar la sesión del usuario actual
                 Usuario.cerrarSesion();
                 // Cerrar el menú actual
-                dispose();
+                for (java.awt.Frame f : java.awt.Frame.getFrames()) {
+                    f.dispose();
+                }
                 // Volver a la pantalla de inicio
                 new pagInicio();
             }
