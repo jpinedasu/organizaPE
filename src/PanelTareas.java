@@ -252,6 +252,10 @@ public class PanelTareas extends JPanel {
                         .withResolverStyle(ResolverStyle.STRICT);
 
                 LocalDate fecha = LocalDate.parse(fechaTexto, formato);
+                if (fecha.isBefore(LocalDate.now())) {
+                    JOptionPane.showMessageDialog(this, "La fecha final no puede ser anterior a hoy.");
+                    return;
+                }
 
                 // Crear los objetos necesarios
                 Fecha_Final fechaFinal = new Fecha_Final(
@@ -281,8 +285,10 @@ public class PanelTareas extends JPanel {
                 // Agregar al gestor compartido
                 gestor.agregarTarea(nuevaTarea);
                 // Actualizar el menú
-                if (menu != null) {
-                    menu.refrescar();
+                for (java.awt.Frame f : java.awt.Frame.getFrames()) {
+                    if (f instanceof MenuDePendientes) {
+                        ((MenuDePendientes) f).refrescar();
+                    }
                 }
                 JOptionPane.showMessageDialog(
                     this,
