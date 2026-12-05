@@ -12,20 +12,12 @@ public class Recordatorio extends Fecha {
 
     // Comprueba si faltan aproximadamente 12 horas
     public boolean faltan12Horas() {
-        LocalDateTime ahoraHoras = LocalDateTime.now();
-        LocalDateTime fin = fechaFinal.aLocalDateTime();
-        long quedanHoras = ChronoUnit.HOURS.between(
-            ahoraHoras, fin
-        );
-        return quedanHoras == 11;
+     long min = ChronoUnit.MINUTES.between(LocalDateTime.now(), fechaFinal.aLocalDateTime());
+    return min >= 0 && min <= 12 * 60;
     }
-    // Comprueba si faltan 3, 2 o 1 dias
+    //Comprueba si faltan aproximadamente 3 días
     public boolean falta321Dia() {
-        LocalDateTime ahoraDias = LocalDateTime.now();
-        LocalDateTime fin = fechaFinal.aLocalDateTime();
-        long quedanDias = ChronoUnit.DAYS.between(
-            ahoraDias, fin
-        );
-        return quedanDias >= 0 && quedanDias <= 2;
+     long min = ChronoUnit.MINUTES.between(LocalDateTime.now(), fechaFinal.aLocalDateTime());
+     return min > 12 * 60 && min < 3 * 24 * 60;
     }
 }
