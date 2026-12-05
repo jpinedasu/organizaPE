@@ -105,6 +105,6 @@ public class Tarea implements Serializable {
     }
 
     public String toString() {
-        return "Tarea [id=" + id + ", titulo=" + titulo + ", prioridad=" + prioridad + ", estado=" + est + "]";
+        return titulo + ": " + descripcion + " (" + prioridad + ", " + est + ")";
     }
 }
