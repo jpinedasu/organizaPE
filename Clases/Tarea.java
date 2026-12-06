@@ -104,6 +104,14 @@ public class Tarea implements Serializable {
         this.prioridad = Prioridad.establecerPrioridad(new Fecha_Inicio(), fechaFinal);
     }
 
+    //Texto corto para mostrar la tarea en las listas: [PRIORIDAD] CURSO: descripcion - vence dd/mm/aaaa
+    public String resumen() {
+        String fecha = String.format("%02d/%02d/%04d", fechaFinal.getDia(), fechaFinal.getMes(), fechaFinal.getAno());
+        //En el formulario el titulo es el curso, asi que se muestra la descripcion
+        String detalle = descripcion.isEmpty() ? titulo : descripcion;
+        return "[" + prioridad + "] " + getCurso().getMateria() + ": " + detalle + " - vence " + fecha;
+    }
+
     public String toString() {
         return titulo + ": " + descripcion + " (" + prioridad + ", " + est + ")";
     }
