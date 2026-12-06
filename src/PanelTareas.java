@@ -1,11 +1,11 @@
-import javax.swing.*;
-import javax.swing.text.MaskFormatter;
 import java.awt.*;
 import java.text.ParseException;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.time.format.ResolverStyle;
+import javax.swing.*;
+import javax.swing.text.MaskFormatter;
 
 public class PanelTareas extends JPanel {
 
@@ -62,7 +62,7 @@ public class PanelTareas extends JPanel {
         );
         panelEstado.add(comboEstado, BorderLayout.CENTER);
 
-        JLabel lblLogo = new JLabel("ALDAIR GOD", SwingConstants.CENTER);
+        JLabel lblLogo = new JLabel("Añade Tarea o actividad", SwingConstants.CENTER);
         lblLogo.setFont(new Font("Arial", Font.BOLD, 16));
 
         JPanel panelUsuario = new JPanel(new FlowLayout(FlowLayout.RIGHT));
@@ -84,10 +84,13 @@ public class PanelTareas extends JPanel {
         JPanel columnaIzquierda = new JPanel(new BorderLayout(0, 10));
 
         comboCurso.setEditable(true);
+        comboCurso.setToolTipText("Escribe cualquier curso o elige uno de la lista");
+        cargarCursos();
+        comboCurso.setSelectedItem("");
 
         JPanel panelCurso = new JPanel(new BorderLayout());
         panelCurso.setBorder(
-            BorderFactory.createTitledBorder("Curso")
+            BorderFactory.createTitledBorder("Elige o añade la actividad o curso")
         );
         panelCurso.add(comboCurso, BorderLayout.CENTER);
 
@@ -204,6 +207,42 @@ public class PanelTareas extends JPanel {
         return panel;
     }
 
+    // Agrega al combo los cursos que el usuario ya uso en sus tareas
+    private void cargarCursos() {
+        for (Estado est : Estado.values()) {
+            for (Tarea t : gestor.filtrar(est, null, Usuario.getActual())) {
+                agregarCursoAlCombo(t.getCurso().getMateria());
+            }
+        }
+    }
+
+    // Agrega un curso al combo solo si todavia no esta (sin distinguir mayusculas)
+    private void agregarCursoAlCombo(String curso) {
+        if (nombreCursoExistente(curso).equals(curso)
+                && !existeEnCombo(curso)) {
+            comboCurso.addItem(curso);
+        }
+    }
+
+    private boolean existeEnCombo(String curso) {
+        for (int i = 0; i < comboCurso.getItemCount(); i++) {
+            if (comboCurso.getItemAt(i).equalsIgnoreCase(curso)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // Si el curso ya existe en el combo con otra escritura (dsoo / DSOO), devuelve la del combo
+    private String nombreCursoExistente(String curso) {
+        for (int i = 0; i < comboCurso.getItemCount(); i++) {
+            if (comboCurso.getItemAt(i).equalsIgnoreCase(curso)) {
+                return comboCurso.getItemAt(i);
+            }
+        }
+        return curso;
+    }
+
     public void setListeners() {
 
         enviar.addActionListener(e -> {
@@ -252,8 +291,12 @@ public class PanelTareas extends JPanel {
                         .withResolverStyle(ResolverStyle.STRICT);
 
                 LocalDate fecha = LocalDate.parse(fechaTexto, formato);
+
                 if (fecha.isBefore(LocalDate.now())) {
-                    JOptionPane.showMessageDialog(this, "La fecha final no puede ser anterior a hoy.");
+                    JOptionPane.showMessageDialog(
+                        this,
+                        "La fecha final no puede ser anterior a hoy."
+                    );
                     return;
                 }
 
@@ -264,6 +307,8 @@ public class PanelTareas extends JPanel {
                     fecha.getDayOfMonth(),
                     23, 59, 0
                 );
+
+                curso = nombreCursoExistente(curso);
 
                 Curso materia = new Curso(curso, 0);
 
@@ -285,11 +330,8 @@ public class PanelTareas extends JPanel {
                 // Agregar al gestor compartido
                 gestor.agregarTarea(nuevaTarea);
                 // Actualizar el menú
-                for (java.awt.Frame f : java.awt.Frame.getFrames()) {
-                    if (f instanceof MenuDePendientes) {
-                        ((MenuDePendientes) f).refrescar();
-                    }
-                }
+                agregarCursoAlCombo(curso);
+                Main_Interfaz.refrescarVentanas();
                 JOptionPane.showMessageDialog(
                     this,
                     "¡Tarea registrada correctamente!"
