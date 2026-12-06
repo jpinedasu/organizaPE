@@ -11,6 +11,21 @@ public class Main_Interfaz {
         new MenuDeOpciones(gestor);
     }
 
+    // Actualiza todas las ventanas abiertas que muestran tareas
+    public static void refrescarVentanas() {
+        for (java.awt.Frame f : java.awt.Frame.getFrames()) {
+            if (!f.isDisplayable()) {
+                continue;
+            }
+            if (f instanceof MenuDePendientes) {
+                ((MenuDePendientes) f).refrescar();
+            }
+            if (f instanceof MenuDeOpciones) {
+                ((MenuDeOpciones) f).refrescarPendientes();
+            }
+        }
+    }
+
     // Punto de entrada del programa
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> {
