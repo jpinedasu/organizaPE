@@ -1,6 +1,7 @@
 import java.awt.BorderLayout;
-import java.awt.Dimension;
 import java.awt.Color;
+import java.awt.Dimension;
+import java.awt.Frame;
 import java.util.ArrayList;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
@@ -17,10 +18,13 @@ public class MenuDeOpciones extends JFrame {
 
     JPanel panelContenedor = new JPanel();
 
+    // Zona derecha: tareas que faltan por completar (un cuadro por tarea)
+    PanelPendientes panelPendientes = new PanelPendientes();
+
     // Gestor compartido por todas las ventanas
     private GestorTarea gestor;
 
-    // NUEVO: referencia a la ventana de pendientes
+    // Referencia a la ventana de pendientes
     private MenuDePendientes ventanaPendientes;
 
     JButton[] botones = {
@@ -37,8 +41,12 @@ public class MenuDeOpciones extends JFrame {
 
         this.gestor = gestor;
 
-        setTitle("Menu de Opciones");
-        setSize(500, 600);
+        if (Usuario.getActual() != null) {
+            setTitle("Menu de Opciones - " + Usuario.getActual().getNombre());
+        } else {
+            setTitle("Menu de Opciones");
+        }
+        setSize(800, 600);
         setLayout(new BorderLayout());
         setDefaultCloseOperation(DISPOSE_ON_CLOSE);
         setLocationRelativeTo(null);
@@ -56,6 +64,7 @@ public class MenuDeOpciones extends JFrame {
             )
         );
 
+        refrescarPendientes();
         setVisible(true);
     }
 
@@ -100,6 +109,23 @@ public class MenuDeOpciones extends JFrame {
         panelContenedor.add(cerrarSesion);
 
         add(panelContenedor, BorderLayout.WEST);
+
+        // Zona derecha con las tareas pendientes
+        add(panelPendientes, BorderLayout.CENTER);
+    }
+
+    // Llena la zona derecha con las tareas pendientes del usuario
+    public void refrescarPendientes() {
+
+        gestor.actualizarTareas();
+
+        ArrayList<Tarea> pendientes = gestor.filtrar(
+            Estado.NO_COMPLETADO,
+            null,
+            Usuario.getActual()
+        );
+
+        panelPendientes.mostrar(pendientes);
     }
 
     // Configura las acciones de los botones
@@ -114,7 +140,7 @@ public class MenuDeOpciones extends JFrame {
             ventana.setSize(1000, 600);
             ventana.setLocationRelativeTo(null);
 
-            // Utiliza el mismo gestor y conecta con pendientes
+            // Utiliza el mismo gestor (las ventanas abiertas se actualizan solas)
             PanelTareas panel = new PanelTareas(gestor, ventanaPendientes);
 
             ventana.add(panel);
@@ -144,7 +170,7 @@ public class MenuDeOpciones extends JFrame {
 
             String nombre = JOptionPane.showInputDialog(
                 this,
-                "Ingrese el nombre de la tarea que desea borrar:"
+                "Ingrese el curso o parte de la descripción de la tarea que desea borrar:"
             );
 
             if (nombre == null || nombre.trim().isEmpty()) {
@@ -166,7 +192,10 @@ public class MenuDeOpciones extends JFrame {
 
                 for (Tarea tarea : tareas) {
 
-                    if (tarea.getTitulo().equalsIgnoreCase(nombre)) {
+                    boolean porTitulo = tarea.getTitulo().equalsIgnoreCase(nombre);
+                    boolean porDescripcion = tarea.getDescripcion().toLowerCase().contains(nombre.toLowerCase());
+
+                    if (porTitulo || porDescripcion) {
                         coincidencias.add(tarea);
                     }
                 }
@@ -182,7 +211,7 @@ public class MenuDeOpciones extends JFrame {
                 return;
             }
 
-            // Si hay varias tareas con el mismo nombre, permitir elegir
+            // Si hay varias tareas, permitir elegir
             Tarea tareaElegida;
 
             if (coincidencias.size() == 1) {
@@ -195,7 +224,7 @@ public class MenuDeOpciones extends JFrame {
 
                 tareaElegida = (Tarea) JOptionPane.showInputDialog(
                     this,
-                    "Hay varias tareas con ese nombre. Selecciona una:",
+                    "Hay varias tareas que coinciden. Selecciona una:",
                     "Seleccionar tarea",
                     JOptionPane.QUESTION_MESSAGE,
                     null,
@@ -220,16 +249,11 @@ public class MenuDeOpciones extends JFrame {
 
             if (confirmacion == JOptionPane.YES_OPTION) {
 
+                // eliminarTarea ya guarda los cambios en el archivo
                 gestor.eliminarTarea(tareaElegida.getId());
-                gestor.guardarTareas();
 
-                // Actualizar las ventanas de pendientes abiertas
-                for (java.awt.Frame ventana : java.awt.Frame.getFrames()) {
-
-                    if (ventana instanceof MenuDePendientes) {
-                        ((MenuDePendientes) ventana).refrescar();
-                    }
-                }
+                // Actualizar todas las ventanas abiertas
+                Main_Interfaz.refrescarVentanas();
 
                 JOptionPane.showMessageDialog(
                     this,
@@ -241,11 +265,14 @@ public class MenuDeOpciones extends JFrame {
         // RECORDATORIO
         addRecordatorio.addActionListener(e -> {
 
-            // Obtener las tareas del usuario actual
-            ArrayList<Tarea> tareasUsuario = new ArrayList<>();
-
+            // Solo las tareas pendientes del usuario actual
             gestor.actualizarTareas();
-            tareasUsuario.addAll(gestor.filtrar(Estado.NO_COMPLETADO, null, Usuario.getActual()));
+
+            ArrayList<Tarea> tareasUsuario = gestor.filtrar(
+                Estado.NO_COMPLETADO,
+                null,
+                Usuario.getActual()
+            );
 
             // Comprobar los recordatorios
             ArrayList<String> avisos = new ArrayList<>();
@@ -260,7 +287,7 @@ public class MenuDeOpciones extends JFrame {
                 if (recordatorio.faltan12Horas()) {
 
                     avisos.add(
-                        "¡Faltan aproximadamente 12 horas!\n"
+                        "¡Faltan menos de 12 horas!\n"
                         + tarea.getTitulo()
                         + " - " + tarea.getDescripcion()
                     );
@@ -311,12 +338,12 @@ public class MenuDeOpciones extends JFrame {
                 // Cerrar la sesión del usuario actual
                 Usuario.cerrarSesion();
 
-                // Cerrar el menú actual
-                for (java.awt.Frame f : java.awt.Frame.getFrames()) {
+                // Cerrar TODAS las ventanas de la sesión anterior
+                for (Frame f : Frame.getFrames()) {
                     f.dispose();
                 }
 
-                // Abrir la selección de usuarios
+                // Abrir el inicio de sesión
                 new panelIniciarSesion();
             }
         });
@@ -332,8 +359,8 @@ public class MenuDeOpciones extends JFrame {
             if (confirm == JOptionPane.YES_OPTION) {
                 // Cerrar la sesión del usuario actual
                 Usuario.cerrarSesion();
-                // Cerrar el menú actual
-                for (java.awt.Frame f : java.awt.Frame.getFrames()) {
+                // Cerrar TODAS las ventanas de la sesión anterior
+                for (Frame f : Frame.getFrames()) {
                     f.dispose();
                 }
                 // Volver a la pantalla de inicio
