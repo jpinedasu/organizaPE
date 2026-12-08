@@ -2,6 +2,8 @@ package BDatos;
 
 import java.sql.Connection;
 import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 import java.sql.SQLException;
 
 public class ConectarBD {
@@ -13,8 +15,9 @@ public class ConectarBD {
         String usuario = "postgres.ohzdoyncolodzkatmgon";
         String password = "DSOOproyecto";
 
+        //prepareThreshold=0 evita errores de prepared statements con el pooler de Supabase
         String ruta = "jdbc:postgresql://" + host + ":" + puerto + "/"
-                + basedatos + "?sslmode=require";
+                + basedatos + "?sslmode=require&prepareThreshold=0";
 
         return DriverManager.getConnection(ruta, usuario, password);
     }
@@ -30,11 +33,43 @@ public class ConectarBD {
         }
     }
 
-    public static void main(String[] args) {
-        try (Connection conect = getConnection()) {
-            System.out.println("Conexión creada :)");
-        } catch (SQLException e) {
-            System.out.println("Error de conexión a BD: " + e.getMessage());
+   public static void main(String[] args) {
+
+    String sql = """
+        SELECT
+            current_database() AS bd,
+            current_user AS usuario,
+            (SELECT COUNT(*) FROM public.usuario) AS usuarios,
+            (SELECT COUNT(*) FROM public.curso) AS cursos,
+            (SELECT COUNT(*) FROM public.tareas) AS tareas
+    """;
+
+    try (Connection cn = getConnection();
+         PreparedStatement ps = cn.prepareStatement(sql);
+         ResultSet rs = ps.executeQuery()) {
+
+        if (rs.next()) {
+
+            System.out.println("CONEXION EXITOSA CON SUPABASE :)");
+
+            System.out.println("Base de datos: " + rs.getString("bd"));
+            System.out.println("Usuario BD: " + rs.getString("usuario"));
+
+            System.out.println("Usuarios registrados: "
+                    + rs.getInt("usuarios"));
+
+            System.out.println("Cursos registrados: "
+                    + rs.getInt("cursos"));
+
+            System.out.println("Tareas registradas: "
+                    + rs.getInt("tareas"));
+                    
+            System.out.println("TODAS LAS CONSULTAS FUNCIONAN");
         }
+
+    } catch (SQLException e) {
+        System.out.println("ERROR DE CONEXION O CONSULTA");
+        e.printStackTrace();
     }
+}
 }

@@ -1,31 +1,52 @@
 package Clases;
 
 import java.io.*;
-import java.util.*; 
+import java.util.*;
+
+import BDatos.ConectarBD;
+
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.SQLException;
+import DAO.TareaDAO;
 
 public class GestorTarea {
     private HashMap<Integer, Tarea> tareas;
     // Archivo donde se guardan las tareas
-    private static final String ARCHIVO = "datos/allTareas.dat";
+
+    private TareaDAO tareaDAO = new TareaDAO();
+
     // Constructor
     public GestorTarea() {
         tareas = new HashMap<>();
     }
 
+    // Guarda los cambios de una tarea en la BD
+    public void guardarTarea(Tarea tarea) throws SQLException {
+
+        if (tarea != null) {
+            boolean actualizado = tareaDAO.actualizar(tarea);
+
+            if (!actualizado) {
+                throw new SQLException("No se encontró la tarea en Supabase.");
+            }
+        }
+    }
+
     // Agrega una nueva tarea
-    public void agregarTarea(Tarea tarea) {
+    public void agregarTarea(Tarea tarea) throws SQLException{
         if (tarea == null) {
             return;
         }
+
+        tareaDAO.insertar(tarea);
         tareas.put(tarea.getId(), tarea);
-        guardarTareas();
     }
 
     // Elimina una tarea mediante su ID
-    public void eliminarTarea(int id) {
-        if (tareas.containsKey(id)) {
-            tareas.remove(id);
-            guardarTareas();
+    public void eliminarTarea(int id) throws SQLException{
+        if (tareaDAO.eliminar(id)) {
+        tareas.remove(id);
         }
     }
 
@@ -92,21 +113,12 @@ public class GestorTarea {
 
     // Actualiza los estados y prioridades
     public void actualizarTareas() {
-        boolean huboCambios = false;
-        for (Tarea tarea : tareas.values()) {
-            Estado estadoAnterior = tarea.getEst();
-            Prioridad prioridadAnterior = tarea.getPrioridad();
-            tarea.actualizar();
-            if (estadoAnterior != tarea.getEst()
-                    || prioridadAnterior != tarea.getPrioridad()) {
 
-                huboCambios = true;
-            }
-        }
-        if (huboCambios) {
-            guardarTareas();
+    for (Tarea tarea : tareas.values()) {
+        tarea.actualizar();
         }
     }
+
     // Filtra por estado y curso
     public ArrayList<Tarea> filtrar(
         Estado estado,
@@ -118,9 +130,8 @@ public class GestorTarea {
     public ArrayList<Tarea> filtrar(
         Estado estado,
         String nombreCurso,
-        Usuario duenio
-    ) {
-
+        Usuario duenio) 
+        {
         ArrayList<Tarea> resultado = new ArrayList<>();
         for (Tarea tarea : tareas.values()) {
             boolean mismoEstado =
@@ -149,52 +160,37 @@ public class GestorTarea {
                     );
             }
         });
+
+
         return resultado;
     }
 
     // Guarda todas las tareas
-    public void guardarTareas() {
-        new File("datos").mkdirs();
-        try (
-            ObjectOutputStream salida =
-                new ObjectOutputStream(
-                    new FileOutputStream(ARCHIVO)
-                )
-        ) {
-            salida.writeObject(tareas);
-        } catch (IOException e) {
-            System.out.println(
-                "Error al guardar tareas: " + e.getMessage()
-            );
+    public void guardarTareas() throws SQLException{
+
+        for (Tarea tarea : tareas.values()) {
+        tareaDAO.insertar(tarea);
         }
     }
 
     // Carga las tareas guardadas
     @SuppressWarnings("unchecked")
-    public void cargarTareas() {
-        File archivo = new File(ARCHIVO);
-        if (!archivo.exists() || archivo.length() == 0) {
-            return;
-        }
-        try (
-            ObjectInputStream entrada =
-                new ObjectInputStream(
-                    new FileInputStream(archivo)
-                )
-        ) {
-            tareas = (HashMap<Integer, Tarea>) entrada.readObject();
-            int mayorId = 0;
-            for (int id : tareas.keySet()) {
+    
+    public void cargarTareas() throws SQLException {
 
-                if (id > mayorId) {
-                    mayorId = id;
-                }
-            }
-            Tarea.setContador(mayorId + 1);
-        } catch (IOException | ClassNotFoundException e) {
-            System.out.println(
-                "Error al cargar tareas: " + e.getMessage()
-            );
-        }
+    tareas.clear();
+
+    Usuario usuario = Usuario.getActual();
+
+    if (usuario == null) {
+        return;
+    }
+
+    ArrayList<Tarea> tareasBD =
+        tareaDAO.listarPorUsuario(usuario.getId());
+
+    for (Tarea tarea : tareasBD) {
+        tareas.put(tarea.getId(), tarea);
+    }
     }
 }

@@ -7,6 +7,7 @@ public class Curso implements Serializable {
     private int creditos;
     private String dia;
     private int id;
+    
 
     //Constructor
     public Curso(String materia, int creditos) {

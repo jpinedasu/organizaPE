@@ -1,10 +1,11 @@
 package interfaces;
 
 import Clases.*;
-
+import java.sql.SQLException;
 import java.io.*;
 import javax.swing.*;
 import java.awt.Component;
+import java.awt.HeadlessException;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 
@@ -27,6 +28,7 @@ public class sesion_usuario extends JFrame {
         setDefaultCloseOperation(DISPOSE_ON_CLOSE);
 
         panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
+        panel.setBorder(BorderFactory.createEmptyBorder(28, 24, 28, 24));
 
         nameUsu.setMaximumSize(nameUsu.getPreferredSize());
         contraseña.setMaximumSize(contraseña.getPreferredSize());
@@ -37,18 +39,21 @@ public class sesion_usuario extends JFrame {
         msgContra.setAlignmentX(Component.CENTER_ALIGNMENT);
         contraseña.setAlignmentX(Component.CENTER_ALIGNMENT);
         enviar.setAlignmentX(Component.CENTER_ALIGNMENT);
-
+        msgSession.setFont(new java.awt.Font("SansSerif", java.awt.Font.BOLD, 20));
+        panel.add(Box.createVerticalStrut(12));
         panel.add(msgSession);
         panel.add(msgUsuario);
         panel.add(nameUsu);
         panel.add(msgContra);
         panel.add(contraseña);
         panel.add(enviar);
+        panel.add(Box.createVerticalStrut(12));
 
         setListeners();
 
         add(panel);
         setLocationRelativeTo(null);
+        TemaVisual.aplicar(this);
         setVisible(true);
     }
 
@@ -74,19 +79,21 @@ public class sesion_usuario extends JFrame {
                 Usuario nuevoUsuario = new Usuario(nombre, contra);
 
                 // Registrar el usuario
-                if (!Usuario.registrar(nuevoUsuario)) {
+                try {
+                    if (!Usuario.registrar(nuevoUsuario)) {
 
-                    JOptionPane.showMessageDialog(
-                        null,
-                        "El usuario ya existe o la contraseña no cumple los requisitos.\n" +
-                        "La contraseña debe tener al menos 6 caracteres, una letra y un número."
-                    );
+                        JOptionPane.showMessageDialog(
+                            null,
+                            "El usuario ya existe o la contraseña no cumple los requisitos.\n" +
+                            "La contraseña debe tener al menos 6 caracteres, una letra y un número."
+                        );
 
-                    return;
+                        return;
+                    }
+                } catch (HeadlessException | SQLException e1) {
+                    System.out.print(e1.getMessage());
                 }
 
-                // Guardar los usuarios registrados
-                Usuario.guardarUsuarios();
 
                 JOptionPane.showMessageDialog(
                     null,

@@ -8,7 +8,7 @@ import javax.swing.*;
 
 public class pagInicio extends JFrame{
 	JLabel titulo = new JLabel ("BIENVENIDO A TU GESTOR DE TAREAS");
-	JLabel logo = new JLabel ("LOGO");
+	JLabel logo = new JLabel ("OrganizaPE");
 	JButton initSesion = new JButton ("Iniciar Sesión");
 	JButton regUsu = new JButton ("Nuevo usuario");
 	
@@ -16,9 +16,14 @@ public class pagInicio extends JFrame{
 	JPanel panelCenter = new JPanel (new GridBagLayout());
 	public pagInicio () {
 		setDefaultCloseOperation(EXIT_ON_CLOSE);
-		setSize(400,500);
-		setTitle("Pagina de inicio");
+		setSize(460,520);
+		setTitle("OrganizaPE - Inicio");
+		setLocationRelativeTo(null);
 		
+		titulo.setHorizontalAlignment(SwingConstants.CENTER);
+		titulo.setBorder(BorderFactory.createEmptyBorder(24, 12, 18, 12));
+		logo.setFont(new Font("SansSerif", Font.BOLD, 28));
+		panelCenter.setBorder(BorderFactory.createEmptyBorder(20, 20, 30, 20));
 		panelPrinc.add(titulo, BorderLayout.NORTH);
 		
 		panelPrinc.add(panelCenter,BorderLayout.CENTER);
@@ -28,7 +33,7 @@ public class pagInicio extends JFrame{
 	        gbc.gridx = 0;
 	        
 	        //separacion vertical arriba y abajo
-	        gbc.insets = new Insets(10, 0, 10, 0);
+	        gbc.insets = new Insets(12, 0, 12, 0);
 	        
 	        //fila 0
 	        gbc.gridy = 0;
@@ -43,6 +48,7 @@ public class pagInicio extends JFrame{
 	        add(panelPrinc);
 	        
 	        listeners();
+		TemaVisual.aplicar(this);
 		
 		setVisible(true);
 	}

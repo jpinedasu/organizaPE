@@ -3,6 +3,7 @@ package interfaces;
 import Clases.*;
 
 import java.awt.*;
+import java.sql.SQLException;
 import java.text.ParseException;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
@@ -51,7 +52,6 @@ public class PanelTareas extends JPanel {
     public PanelTareas(GestorTarea gestor, MenuDePendientes menu) {
         this.gestor = gestor;
         this.menu = menu;
-
         setLayout(new BorderLayout(10, 10));
         setBorder(BorderFactory.createEmptyBorder(15, 15, 15, 15));
 
@@ -147,6 +147,8 @@ public class PanelTareas extends JPanel {
             txtUsuario.setText(Usuario.getActual().getNombre());
             txtUsuario.setEditable(false);
         }
+        TemaVisual.aplicar(this);
+        btnOpciones.setVisible(false);
     }
 
     private JPanel crearMiniMenu(
@@ -278,7 +280,7 @@ public class PanelTareas extends JPanel {
             }
 
             // Buscar al usuario registrado
-            Usuario usuario = Usuario.buscarUsuario(nombreUsuario);
+            Usuario usuario = Usuario.getActual();
 
             if (usuario == null) {
                 JOptionPane.showMessageDialog(
@@ -336,19 +338,34 @@ public class PanelTareas extends JPanel {
                 // Actualizar el menú
                 agregarCursoAlCombo(curso);
                 Main_Interfaz.refrescarVentanas();
+
+
                 JOptionPane.showMessageDialog(
                     this,
                     "¡Tarea registrada correctamente!"
                 );
 
-                // Limpiar algunos campos
-                txtDescripcion.setText("");
-                txtFechaFinal.setValue(null);
-                comboEstado.setSelectedIndex(0);
+                Window ventana = SwingUtilities.getWindowAncestor(this);
+
+                if (ventana != null) {
+                    ventana.dispose();
+                }
+
+
             } catch (DateTimeParseException ex) {
                 JOptionPane.showMessageDialog(
                     this,
                     "La fecha no es válida. Usa el formato DD/MM/AAAA."
+                );
+            }
+              catch (SQLException ex) {
+
+                JOptionPane.showMessageDialog(
+                    this,
+                    "No se pudo registrar la tarea en Supabase:\n"
+                    + ex.getMessage(),
+                    "Error",
+                    JOptionPane.ERROR_MESSAGE
                 );
             }
         });

@@ -3,6 +3,9 @@ package Clases;
 import java.io.*;
 import java.util.ArrayList;
 
+import java.sql.SQLException;
+import DAO.UsuarioDAO;
+
 public class Usuario implements Serializable {
     private static final long serialVersionUID = 1L;
     private int id;
@@ -11,10 +14,18 @@ public class Usuario implements Serializable {
     private static ArrayList<Usuario> usuarios = new ArrayList<>();
     private static int contador = 1;
     private static Usuario actual = null;
+
+    private static final  UsuarioDAO usuarioDAO = new UsuarioDAO();
     
     private static final String ARCHIVO = "datos/usuarios.dat";
     public Usuario(String nombre, String contrasena) {
         this.id = contador++;
+        this.nombre = nombre;
+        this.contrasena = contrasena;
+    }
+    //Constructor que arma un usuario con los datos que vienen de la BD
+    public Usuario(int id, String nombre, String contrasena) {
+        this.id = id;
         this.nombre = nombre;
         this.contrasena = contrasena;
     }
@@ -29,6 +40,9 @@ public class Usuario implements Serializable {
     }
     public String getContrasena() {
         return contrasena;
+    }
+    public void setId(int id) {
+        this.id = id;
     }
     public void setNombre(String nombre) {
         this.nombre = nombre;
@@ -54,15 +68,11 @@ public class Usuario implements Serializable {
         return hayLetra && hayDigito;
     }
 
-    public static boolean existeNombre(String nombre) {
-        for (Usuario u : usuarios) {
-            if (u.getNombre().equalsIgnoreCase(nombre)) {
-                return true;
-            }
-        }
-        return false;
+   public static boolean existeNombre(String nombre) throws SQLException {
+        return usuarioDAO.existeNombre(nombre);
     }
-    public static boolean registrar(Usuario usuario) {
+
+    public static boolean registrar(Usuario usuario) throws SQLException {
 
         if (!usuario.validarContra()) {
             return false;
@@ -70,17 +80,23 @@ public class Usuario implements Serializable {
         if (existeNombre(usuario.getNombre())) {
             return false;
         }
+
+        usuarioDAO.insertar(usuario);
         usuarios.add(usuario);
         return true;
     }
 
-    public static boolean iniciarSesion(String nombre, String contrasena) {
-        Usuario u = buscarUsuario(nombre);
-        if (u != null && u.getContrasena().equals(contrasena)) {
+
+
+    public static boolean iniciarSesion(String nombre, String contrasena) throws SQLException {
+        Usuario u = usuarioDAO.buscarPorNombre(nombre);
+
+        if (u != null && u.getContrasena().equals(contrasena) ) {
             actual = u;
             return true;
         }
         return false;
+
     }
     public static Usuario getActual() {
         return actual;
@@ -89,13 +105,9 @@ public class Usuario implements Serializable {
         actual = null;
     }
 
-    public static Usuario buscarUsuario(String nombre) {
-        for (Usuario u : usuarios) {
-            if (u.getNombre().equalsIgnoreCase(nombre)) {
-                return u;
-            }
-        }
-        return null;
+    public static Usuario buscarUsuario(String nombre) throws SQLException {
+
+        return usuarioDAO.buscarPorNombre(nombre);
     }
 
     public static void guardarUsuarios() {

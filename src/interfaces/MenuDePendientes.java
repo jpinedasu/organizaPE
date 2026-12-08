@@ -5,9 +5,11 @@ import Clases.*;
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.Collections;
 import javax.swing.*;
+import javax.swing.border.EmptyBorder;
 
 public class MenuDePendientes extends JFrame{
 	JLabel msgpendientes = new JLabel("Pendientes");
@@ -49,6 +51,7 @@ public class MenuDePendientes extends JFrame{
 		
 		setElementsDerecha();
 		setElementsIzquierda();
+		panelPrinc.setBorder(new EmptyBorder(16, 16, 16, 16));
 		
 		panelPrinc.add(panelIzquierda);
 		panelPrinc.add(panelDerecha);
@@ -58,7 +61,9 @@ public class MenuDePendientes extends JFrame{
 		setListeners();
 		pendiente.setSelected(true);
 		refrescar();
-		
+		TemaVisual.aplicar(this);
+
+		setLocationRelativeTo(null);
 		setVisible(true);
 	}
 	
@@ -68,16 +73,27 @@ public class MenuDePendientes extends JFrame{
 	}
 
 	public void setElementsDerecha() {
-		panelDerecha.add(msgCursos);
-		panelDerecha.add(selectCurso);
+		panelDerecha.setLayout(new BoxLayout(panelDerecha, BoxLayout.Y_AXIS));
+		panelDerecha.setBorder(new EmptyBorder(25, 14, 14, 14));
+		msgCursos.setAlignmentX(Component.CENTER_ALIGNMENT);
+		selectCurso.setAlignmentX(Component.CENTER_ALIGNMENT);
+		selectCurso.setMaximumSize(new Dimension(240, 34));
 		
 		ShowTask.add(pendiente);
 		ShowTask.add(terminado);
 		ShowTask.add(vencida);
 		
+		panelDerecha.add(msgCursos);
+		panelDerecha.add(Box.createVerticalStrut(8));
+		panelDerecha.add(selectCurso);
+		panelDerecha.add(Box.createVerticalStrut(24));
 		panelDerecha.add(pendiente);
+		panelDerecha.add(Box.createVerticalStrut(10));
 		panelDerecha.add(terminado);
+		panelDerecha.add(Box.createVerticalStrut(10));
 		panelDerecha.add(vencida);
+		panelDerecha.add(Box.createVerticalGlue());
+		btnCompletar.setAlignmentX(Component.CENTER_ALIGNMENT);
 		panelDerecha.add(btnCompletar);
 		
 	}
@@ -102,8 +118,33 @@ public class MenuDePendientes extends JFrame{
 				if (pos == -1) {
 					JOptionPane.showMessageDialog(MenuDePendientes.this, "Selecciona una tarea de la lista");
 				} else {
-					tareasMostradas.get(pos).marcarCompletada();
-					gestor.guardarTareas();
+
+
+
+					Tarea tarea = tareasMostradas.get(pos);
+					Estado estadoAnterior = tarea.getEst();
+
+					tarea.marcarCompletada();
+
+					try {
+
+						gestor.guardarTarea(tarea);
+						Main_Interfaz.refrescarVentanas();
+
+					} catch (SQLException ex) {
+
+						tarea.setEstado(estadoAnterior);
+						JOptionPane.showMessageDialog(
+							MenuDePendientes.this,
+							"No se pudo actualizar la tarea en Supabase:\n"
+							+ ex.getMessage(),
+							"Error",
+							JOptionPane.ERROR_MESSAGE
+						);
+					}
+					
+					
+					
 					//Actualiza esta ventana y las demas que muestran tareas
 					Main_Interfaz.refrescarVentanas();
 				}

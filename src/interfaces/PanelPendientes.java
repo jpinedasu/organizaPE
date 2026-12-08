@@ -13,6 +13,7 @@ public class PanelPendientes extends JPanel {
     private ListaTarjetas lista = new ListaTarjetas();
     private JScrollPane scroll;
     private TitledBorder titulo;
+    private JLabel mensajeMotivacional = new JLabel();
 
     public PanelPendientes() {
         setLayout(new BorderLayout());
@@ -26,6 +27,42 @@ public class PanelPendientes extends JPanel {
         scroll.setVerticalScrollBarPolicy(ScrollPaneConstants.VERTICAL_SCROLLBAR_AS_NEEDED);
 
         add(scroll, BorderLayout.CENTER);
+
+        String[] mensajes = {
+            "Cada pequeño avance te acerca a tu objetivo.",
+            "No tienes que hacerlo todo hoy, solo empezar.",
+            "La constancia convierte los esfuerzos en logros.",
+            "Organiza tu tiempo, alcanza tus metas.",
+            "Un paso a la vez también es avanzar.",
+            "Tu esfuerzo de hoy construye tus logros de mañana.",
+            "Nunca subestimes el poder de ser constante.",
+            "Las grandes metas comienzan con pequeñas acciones."
+        };
+
+        int indice = (int) (Math.random() * mensajes.length);
+
+        mensajeMotivacional.setText(
+            "<html><div style='text-align:center; width:360px;'>“"
+            + mensajes[indice] + "”</div></html>"
+        );
+
+        mensajeMotivacional.setHorizontalAlignment(SwingConstants.CENTER);
+        mensajeMotivacional.setFont(
+            new Font("SansSerif", Font.BOLD | Font.ITALIC, 17)
+        );
+
+        JPanel panelMensaje = new JPanel(new BorderLayout());
+
+        panelMensaje.setBorder(
+            BorderFactory.createCompoundBorder(
+                BorderFactory.createMatteBorder(1, 0, 0, 0, Color.LIGHT_GRAY),
+                BorderFactory.createEmptyBorder(22, 20, 25, 20)
+            )
+        );
+
+        panelMensaje.add(mensajeMotivacional, BorderLayout.CENTER);
+
+        add(panelMensaje, BorderLayout.SOUTH);
     }
 
     //Crea un cuadro de texto por cada tarea
@@ -41,6 +78,7 @@ public class PanelPendientes extends JPanel {
         }
 
         titulo.setTitle("Tareas por completar (" + pendientes.size() + ")");
+        TemaVisual.aplicar(lista);
         lista.revalidate();
         lista.repaint();
         repaint();

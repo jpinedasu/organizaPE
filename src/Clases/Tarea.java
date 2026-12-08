@@ -34,9 +34,28 @@ public class Tarea implements Serializable {
         this(titulo, "", persona, categoria, fechaFinal);
     }
 
+    //Constructor que arma una tarea con los datos que vienen de la BD (no usa el contador)
+    public Tarea(int id, String titulo, String descripcion, Usuario persona, Categoria categoria,
+                 Fecha_Inicio fechaInicio, Fecha_Final fechaFinal, Prioridad prioridad, Estado est) {
+        this.id = id;
+        this.titulo = titulo;
+        this.descripcion = descripcion;
+        this.persona = persona;
+        this.categoria = categoria;
+        this.fechaInicio = fechaInicio;
+        this.fechaFinal = fechaFinal;
+        this.prioridad = prioridad;
+        this.est = est;
+    }
+
     //Se usa al cargar tareas del archivo, para que los nuevos ids continuen la numeracion
     public static void setContador(int valor) {
         contador = valor;
+    }
+
+    //Guarda el id que genera la BD
+    public void setId(int id) {
+        this.id = id;
     }
 
     //Getters

@@ -1,11 +1,13 @@
 package interfaces;
 
 import Clases.*;
-
+import java.sql.SQLException;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Dimension;
+import java.awt.Font;
 import java.awt.Frame;
+import java.awt.Component;
 import java.util.ArrayList;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
@@ -21,6 +23,8 @@ public class MenuDeOpciones extends JFrame {
     JButton cerrarSesion = new JButton("Cerrar Sesion");
 
     JPanel panelContenedor = new JPanel();
+    JLabel tituloMenu = new JLabel("OrganizaPE", SwingConstants.CENTER);
+
 
     // Zona derecha: tareas que faltan por completar (un cuadro por tarea)
     PanelPendientes panelPendientes = new PanelPendientes();
@@ -69,6 +73,7 @@ public class MenuDeOpciones extends JFrame {
         );
 
         refrescarPendientes();
+        TemaVisual.aplicar(this);
         setVisible(true);
     }
 
@@ -93,6 +98,11 @@ public class MenuDeOpciones extends JFrame {
                 BoxLayout.Y_AXIS
             )
         );
+
+        tituloMenu.setFont(new Font("SansSerif", Font.BOLD, 21));
+        tituloMenu.setAlignmentX(Component.CENTER_ALIGNMENT);
+        panelContenedor.add(tituloMenu);
+        panelContenedor.add(Box.createVerticalStrut(24));
 
         panelContenedor.add(addTarea);
         panelContenedor.add(Box.createVerticalStrut(10));
@@ -148,6 +158,7 @@ public class MenuDeOpciones extends JFrame {
             PanelTareas panel = new PanelTareas(gestor, ventanaPendientes);
 
             ventana.add(panel);
+            TemaVisual.aplicar(ventana);
             ventana.setVisible(true);
         });
 
@@ -254,7 +265,26 @@ public class MenuDeOpciones extends JFrame {
             if (confirmacion == JOptionPane.YES_OPTION) {
 
                 // eliminarTarea ya guarda los cambios en el archivo
+                try {
+
                 gestor.eliminarTarea(tareaElegida.getId());
+
+                Main_Interfaz.refrescarVentanas();
+
+                JOptionPane.showMessageDialog(
+                    this,
+                    "Tarea eliminada correctamente."
+                );
+
+                } catch (SQLException ex) {
+
+                JOptionPane.showMessageDialog(
+                    this,
+                    "No se pudo eliminar la tarea:\n" + ex.getMessage(),
+                    "Error",
+                    JOptionPane.ERROR_MESSAGE
+                );
+            }
 
                 // Actualizar todas las ventanas abiertas
                 Main_Interfaz.refrescarVentanas();
@@ -326,6 +356,9 @@ public class MenuDeOpciones extends JFrame {
                 );
             }
         });
+
+        // PERSONALIZAR
+        personalizar.addActionListener(e -> TemaVisual.mostrarPersonalizacion(this));
 
         // CAMBIAR CUENTA
         cambiarCuenta.addActionListener(e -> {
